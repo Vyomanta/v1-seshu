@@ -1,0 +1,15 @@
+export type AdminTabType =
+  | 'overview'
+  | 'orders'
+  | 'customers'
+  | 'boutiques'
+  | 'traders'
+  | 'inventory'
+  | 'resale'
+  | 'curation'
+  | 'audits'
+  | 'disputes'
+  | 'commissions'
+  | 'reports'
+  | 'notifications'
+  | 'settings';

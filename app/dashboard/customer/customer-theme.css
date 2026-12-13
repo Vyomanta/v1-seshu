@@ -1,0 +1,2400 @@
+/* ==========================================================================
+   LUMIÈRE CUSTOMER VAULT TERMINAL - EDITORIAL LUXURY DESIGN THEME
+   Inspired by Haute Joaillerie, Swiss Freeport Depository & 07_full_dashboard_reference
+   Palette: Rich Forest Emerald (#0B1B17) & Warm Ivory Alabaster (#F6F3EE)
+   ========================================================================== */
+
+/* 1. Root Layout Structure */
+.lumiere-customer-root {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  background-color: #F6F3EE;
+  color: #16201B;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow: hidden;
+}
+
+/* 2. Left Forest Emerald Sidebar */
+.lumiere-sidebar {
+  width: 280px;
+  min-width: 280px;
+  max-width: 280px;
+  background: linear-gradient(180deg, #0B1B17 0%, #081612 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 28px 18px 24px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+  transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    min-width 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    max-width 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    padding 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumiere-sidebar.collapsed {
+  width: 76px;
+  min-width: 76px;
+  max-width: 76px;
+  padding: 24px 12px 20px;
+}
+
+.lumiere-sidebar-toggle {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.lumiere-sidebar-toggle:hover {
+  background: rgba(212, 175, 55, 0.16);
+  border-color: rgba(212, 175, 55, 0.45);
+  color: #D4AF37;
+}
+
+.lumiere-sidebar.collapsed .lumiere-sidebar-brand {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 0;
+}
+
+.lumiere-sidebar.collapsed .lumiere-sidebar-toggle {
+  margin-left: 0;
+}
+
+.lumiere-sidebar.collapsed .lumiere-sidebar-link {
+  justify-content: center;
+  align-items: center;
+  padding: 10px !important;
+}
+
+.lumiere-sidebar.collapsed .lumiere-sidebar-icon {
+  margin-right: 0 !important;
+  margin-top: 0 !important;
+}
+
+.lumiere-sidebar.collapsed .lumiere-sidebar-dot {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  margin-top: 0 !important;
+}
+
+.lumiere-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+.lumiere-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+.lumiere-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+  padding: 0 4px;
+}
+
+.lumiere-sidebar-logo-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lumiere-sidebar-brand-name {
+  font-family: 'Cinzel', serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: #FFFFFF;
+  line-height: 1.1;
+}
+
+.lumiere-sidebar-brand-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: rgba(212, 196, 168, 0.8);
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+/* Sidebar Nav Items */
+.lumiere-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lumiere-sidebar-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.68);
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  text-align: left;
+}
+
+.lumiere-sidebar-link:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.lumiere-sidebar-link.active {
+  background: #183329;
+  color: #FFFFFF;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.lumiere-sidebar-icon {
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+}
+
+.lumiere-sidebar-link.active .lumiere-sidebar-icon {
+  opacity: 1;
+  color: #D4AF37;
+}
+
+.lumiere-sidebar-label {
+  flex: 1;
+}
+
+.lumiere-sidebar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #EF4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+}
+
+/* Sidebar Bottom Motto */
+.lumiere-sidebar-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+}
+
+.lumiere-sidebar-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.35) 50%, transparent 100%);
+  margin-bottom: 16px;
+}
+
+.lumiere-sidebar-motto {
+  font-family: 'Cinzel', serif;
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  color: rgba(255, 255, 255, 0.32);
+  line-height: 1.8;
+  text-transform: uppercase;
+}
+
+/* 3. Main Area */
+.lumiere-main-area {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: #F6F3EE;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lumiere-main-area > * {
+  flex-shrink: 0;
+}
+
+.lumiere-main-area::-webkit-scrollbar {
+  width: 8px;
+}
+.lumiere-main-area::-webkit-scrollbar-track {
+  background: #F0ECE4;
+}
+.lumiere-main-area::-webkit-scrollbar-thumb {
+  background: #CFC9BE;
+  border-radius: 4px;
+}
+.lumiere-main-area::-webkit-scrollbar-thumb:hover {
+  background: #B3ADA1;
+}
+
+/* 4. Top Header (Matching ss1) */
+.lumiere-top-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #F6F3EE;
+  border-bottom: none;
+  padding: 20px 36px 12px 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lumiere-header-left {
+  display: flex;
+  align-items: center;
+}
+
+.lumiere-header-brand {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #111A16;
+}
+
+.lumiere-header-sep {
+  font-size: 13px;
+  color: #C5BEB3;
+  margin: 0 12px;
+  font-weight: 300;
+}
+
+.lumiere-header-terminal {
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #7D8680;
+  font-weight: 500;
+}
+
+.lumiere-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lumiere-role-switcher {
+  display: flex;
+  align-items: center;
+  background: #ECE8DF;
+  border: 1px solid #DDD7CB;
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.lumiere-role-pill {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #3E4A44;
+  text-decoration: none;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.lumiere-role-pill:hover {
+  color: #111A16;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.lumiere-role-pill.active {
+  background: #11231E;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(17, 35, 30, 0.2);
+}
+
+.lumiere-signout-btn {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: 1px solid #D6CEBE;
+  background: #ECE8DF;
+  color: #16201B;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: all 0.18s ease;
+}
+
+.lumiere-signout-btn:hover {
+  background: #11231E;
+  border-color: #11231E;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(17, 35, 30, 0.18);
+}
+
+.lumiere-header-divider {
+  width: 1px;
+  height: 18px;
+  background: #D8D2C5;
+  margin: 0 4px;
+}
+
+.lumiere-header-icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.lumiere-header-icon-btn:hover {
+  background: #EAE6DD;
+}
+
+.lumiere-header-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #EF4444;
+  border: 1.5px solid #F6F3EE;
+}
+
+.lumiere-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #11231E;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Cormorant Garamond', serif;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+
+/* 5. Hero Banner Section (100% Borderless & Seamless matching ss1) */
+.lumiere-hero-banner-pristine {
+  width: 100%;
+  background: #F6F3EE;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 0 36px;
+  margin-bottom: 4px;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.lumiere-hero-pristine-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 1464px;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.lumiere-hero-pristine-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* 100% Hardcoded Left Editorial Content Overlay */
+.lumiere-hero-content-overlay {
+  position: absolute;
+  left: 2.8%;
+  top: 0;
+  bottom: 0;
+  width: 44%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.lumiere-hero-subhead-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.lumiere-hero-subhead {
+  font-family: 'Cinzel', 'Montserrat', sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: #9E8047;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.lumiere-hero-line-accent {
+  width: 42px;
+  height: 1px;
+  background: #C5A880;
+}
+
+.lumiere-hero-title {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  font-size: clamp(26px, 2.6vw, 38px);
+  font-weight: 500;
+  color: #111A16;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  margin: 0;
+  padding: 0;
+}
+
+.lumiere-hero-desc {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(11.5px, 0.95vw, 13px);
+  line-height: 1.6;
+  color: #55615B;
+  margin-top: 12px;
+  margin-bottom: 22px;
+  max-width: 440px;
+}
+
+.lumiere-hero-btn-row {
+  display: flex;
+  align-items: center;
+}
+
+.lumiere-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #11231E;
+  color: #FFFFFF !important;
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-decoration: none !important;
+  box-shadow: 0 2px 8px rgba(17, 35, 30, 0.22);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.lumiere-hero-btn:hover {
+  background: #183329;
+  box-shadow: 0 4px 14px rgba(17, 35, 30, 0.35);
+  transform: translateY(-1px);
+}
+
+.lumiere-hero-btn:active {
+  transform: translateY(0);
+}
+
+.lumiere-hero-arrow {
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.lumiere-hero-btn:hover .lumiere-hero-arrow {
+  transform: translateX(3px);
+}
+
+/* 6. Metric Cards Grid */
+.lumiere-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin: 4px 36px 22px;
+}
+
+.lumiere-metric-card {
+  background: #FFFFFF;
+  border: 1px solid #E8E3D9;
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 140px;
+  box-shadow: 0 2px 10px rgba(18, 25, 20, 0.02);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.lumiere-metric-card:hover {
+  border-color: #D6CFBF;
+  box-shadow: 0 6px 18px rgba(18, 25, 20, 0.05);
+  transform: translateY(-1px);
+}
+
+.lumiere-metric-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.lumiere-metric-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lumiere-metric-icon-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #F1EEE8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #11231E;
+}
+
+.lumiere-metric-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #636F68;
+  letter-spacing: 0.01em;
+}
+
+.lumiere-metric-badge-dropdown {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #6E7772;
+  background: #F4F1EB;
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 1px solid #E4DFD5;
+}
+
+.lumiere-metric-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.lumiere-metric-number-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lumiere-metric-value {
+  font-family: 'Cormorant Garamond', 'Montserrat', serif;
+  font-size: 27px;
+  font-weight: 600;
+  color: #111A16;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.lumiere-metric-sub {
+  font-size: 10.5px;
+  color: #7A847E;
+  font-weight: 500;
+}
+
+.lumiere-metric-sub.green {
+  color: #166534;
+  font-weight: 600;
+}
+
+.lumiere-metric-sparkline-wrap {
+  width: 90px;
+  height: 36px;
+}
+
+.lumiere-sparkline-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lumiere-metric-diamond-art {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  width: 58px;
+  height: 48px;
+  pointer-events: none;
+}
+
+.lumiere-line-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.95;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumiere-metric-card:hover .lumiere-line-art-img {
+  transform: scale(1.06);
+}
+
+.lumiere-metric-orders-art {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  width: 54px;
+  height: 48px;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.lumiere-orders-3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.08));
+}
+
+.lumiere-metric-card:hover .lumiere-orders-3d-img {
+  transform: scale(1.08) translateY(-2px);
+}
+
+.lumiere-metric-tracker-wrap {
+  width: 80px;
+  padding-bottom: 8px;
+}
+
+.lumiere-tracker-line {
+  position: relative;
+  height: 2px;
+  background: #E0DAD0;
+  width: 100%;
+}
+
+.lumiere-tracker-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: #C5A880;
+}
+
+.lumiere-tracker-dot {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #C5A880;
+}
+
+.lumiere-tracker-dot.start { left: 0; }
+.lumiere-tracker-dot.end { left: 100%; background: #D5CFC5; }
+.lumiere-tracker-dot.active {
+  width: 7px;
+  height: 7px;
+  background: #11231E;
+  border: 1.5px solid #FFFFFF;
+}
+
+/* 7. Sub-Navigation Tabs Track */
+.lumiere-subnav-bar {
+  flex-shrink: 0;
+  margin: 0 36px 20px;
+  background: #EAE6DD;
+  border: 1px solid #DFD9CD;
+  border-radius: 14px;
+  padding: 4px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.lumiere-subnav-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.lumiere-subnav-btn {
+  flex: 1 1 0;
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #55615B;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumiere-subnav-btn:hover {
+  color: #111A16;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.lumiere-subnav-btn.active {
+  background: #11231E;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(17, 35, 30, 0.18);
+}
+
+.lumiere-subnav-badge {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #DFD8CD;
+  color: #3C4742;
+  white-space: nowrap;
+}
+
+.lumiere-subnav-btn.active .lumiere-subnav-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+/* 8. Overview Lower Analytics Grid */
+.lumiere-overview-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1.35fr;
+  gap: 18px;
+  margin: 0 36px 36px;
+}
+
+@media (max-width: 1200px) {
+  .lumiere-overview-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lumiere-orders-card {
+    grid-column: span 2;
+  }
+}
+
+.lumiere-card {
+  background: #FFFFFF;
+  border: 1px solid #E8E3D9;
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 0 2px 10px rgba(18, 25, 20, 0.02);
+  display: flex;
+  flex-direction: column;
+}
+
+.lumiere-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.lumiere-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lumiere-card-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #F1EEE8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #11231E;
+}
+
+.lumiere-card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  font-weight: 600;
+  color: #111A16;
+  letter-spacing: -0.01em;
+}
+
+.lumiere-dropdown-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #636F68;
+  background: #F4F1EB;
+  border: 1px solid #E4DFD5;
+  border-radius: 12px;
+  padding: 4px 10px;
+}
+
+.lumiere-link-btn {
+  background: transparent;
+  border: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #11231E;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: opacity 0.2s;
+}
+
+.lumiere-link-btn:hover {
+  opacity: 0.75;
+}
+
+/* Bar Chart */
+.lumiere-barchart-container {
+  display: flex;
+  height: 180px;
+  margin-top: 10px;
+  position: relative;
+}
+
+.lumiere-y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: #929D96;
+  padding-right: 12px;
+  text-align: right;
+  width: 32px;
+  user-select: none;
+}
+
+.lumiere-bars-track {
+  flex: 1;
+  position: relative;
+  border-bottom: 1px solid #E6E1D7;
+}
+
+.lumiere-grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  border-bottom: 1px dashed #EDE8E0;
+}
+
+.lumiere-bars-row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  padding: 0 8px;
+}
+
+.lumiere-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  width: 14%;
+}
+
+.lumiere-bar-wrapper {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.lumiere-bar-fill {
+  width: 22px;
+  background: #D8D2C6;
+  border-radius: 4px 4px 0 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.lumiere-bar-fill:hover {
+  background: #B8B0A2;
+}
+
+.lumiere-bar-fill.active {
+  background: #11231E;
+}
+
+.lumiere-bar-label {
+  font-size: 10.5px;
+  color: #7A847E;
+  margin-top: 8px;
+}
+
+/* Donut Chart */
+.lumiere-donut-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.lumiere-donut-chart-wrap {
+  width: 130px;
+  height: 130px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.lumiere-donut-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lumiere-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.lumiere-donut-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111A16;
+}
+
+.lumiere-donut-lbl {
+  font-size: 10px;
+  color: #7A847E;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.lumiere-donut-legend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lumiere-legend-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+
+.lumiere-legend-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.lumiere-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.lumiere-legend-text {
+  color: #55615B;
+}
+
+.lumiere-legend-pct {
+  font-weight: 600;
+  color: #111A16;
+}
+
+/* Orders Table */
+.lumiere-table-container {
+  overflow-x: auto;
+}
+
+.lumiere-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.lumiere-table th {
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8C9690;
+  padding: 8px 10px;
+  border-bottom: 1px solid #EAE5DC;
+  font-weight: 600;
+}
+
+.lumiere-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #F2EEE6;
+}
+
+.lumiere-table tr:last-child td {
+  border-bottom: none;
+}
+
+.lumiere-status-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.lumiere-status-badge.cleared {
+  background: #EAF4EE;
+  color: #146C43;
+}
+
+/* 9. Customer Scoped Layout Guards (Prevent shopkeeper-theme / globals.css collisions) */
+.lumiere-customer-root .lumiere-subnav-bar {
+  flex-shrink: 0;
+  margin: 0 36px 20px;
+  background: #EAE6DD;
+  border: 1px solid #DFD9CD;
+  border-radius: 14px;
+  padding: 4px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.lumiere-customer-root .lumiere-subnav-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.lumiere-customer-root .lumiere-subnav-btn {
+  flex: 1 1 0;
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #55615B;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumiere-customer-root .lumiere-subnav-btn:hover {
+  color: #111A16;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.lumiere-customer-root .lumiere-subnav-btn.active {
+  background: #11231E;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(17, 35, 30, 0.18);
+}
+
+.lumiere-customer-root .lumiere-subnav-btn .customer-subnav-icon {
+  display: flex;
+  align-items: center;
+  color: inherit;
+}
+
+.lumiere-customer-root .lumiere-subnav-btn .lumiere-subnav-badge {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #DFD8CD;
+  color: #3C4742;
+  white-space: nowrap;
+}
+
+.lumiere-customer-root .lumiere-subnav-btn.active .lumiere-subnav-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+/* Reports & Settings inside Customer Dashboard */
+.lumiere-report-subtitle {
+  font-size: 13px;
+  color: #55615B;
+  line-height: 1.55;
+  margin: 0 0 16px;
+}
+
+.lumiere-report-box {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #FAF8F5;
+  border: 1px solid #E5DFD3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: #16201B;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  line-height: 1.55;
+}
+
+.lumiere-settings-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.lumiere-settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 4px;
+  border-bottom: 1px solid #EDE8DE;
+  font-size: 13px;
+}
+
+.lumiere-settings-row:last-child {
+  border-bottom: none;
+}
+
+.lumiere-settings-label {
+  color: #55615B;
+  font-weight: 500;
+}
+
+.lumiere-settings-val {
+  color: #111A16;
+  font-weight: 600;
+}
+
+.lumiere-settings-val.green {
+  color: #146C43;
+}
+
+/* 10. Harmony Theme Wrappers for Sub-Tabs (EarningsTab, OrdersTab, NotificationsTab, ShopkeepersTab) */
+.lumiere-subtab-wrapper {
+  margin: 0 36px 40px;
+}
+
+/* Keep Overview Grid full-bleed inside subtab-wrapper */
+.lumiere-subtab-wrapper .lumiere-overview-grid {
+  margin: 0;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .customer-earnings-module,
+.lumiere-customer-root .lumiere-subtab-wrapper .customer-orders-module,
+.lumiere-customer-root .lumiere-subtab-wrapper .customer-notifications-module,
+.lumiere-customer-root .lumiere-subtab-wrapper .customer-shopkeepers-module,
+.lumiere-customer-root .lumiere-subtab-wrapper .received-orders-container,
+.lumiere-customer-root .lumiere-subtab-wrapper .resales-desk-container {
+  background: transparent;
+  color: #16201B;
+}
+
+/* Shared Cards & Filter Bars */
+.lumiere-customer-root .lumiere-subtab-wrapper .dashboard-card,
+.lumiere-customer-root .lumiere-subtab-wrapper .placed-order-card,
+.lumiere-customer-root .lumiere-subtab-wrapper .received-order-card,
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-card,
+.lumiere-customer-root .lumiere-subtab-wrapper .metric-card,
+.lumiere-customer-root .lumiere-subtab-wrapper .earnings-filter-bar,
+.lumiere-customer-root .lumiere-subtab-wrapper .orders-filter-bar,
+.lumiere-customer-root .lumiere-subtab-wrapper .notifications-filter-bar,
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeepers-top-bar {
+  background: #FFFFFF;
+  border: 1px solid #E8E3D9;
+  border-radius: 18px;
+  color: #16201B;
+  box-shadow: 0 2px 10px rgba(18, 25, 20, 0.025);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .orders-filter-bar,
+.lumiere-customer-root .lumiere-subtab-wrapper .earnings-filter-bar,
+.lumiere-customer-root .lumiere-subtab-wrapper .notifications-filter-bar {
+  padding: 12px 18px;
+  margin-bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeepers-top-bar {
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .dashboard-card {
+  padding: 26px 28px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .dashboard-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid #EFECE4;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .dashboard-card-title {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #111A16;
+  text-transform: none;
+  margin: 0;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .card-sub-hint {
+  font-size: 12px;
+  color: #636F68;
+  margin-top: 4px;
+}
+
+/* Toggle Pills (Orders, Earnings, Notifications) */
+.lumiere-customer-root .lumiere-subtab-wrapper .orders-toggle-pills,
+.lumiere-customer-root .lumiere-subtab-wrapper .earnings-timeframe-pills,
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-category-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  background: #F2EFE9;
+  border: 1px solid #DFD8CD;
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .orders-pill-btn,
+.lumiere-customer-root .lumiere-subtab-wrapper .earnings-pill-btn,
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #55615B;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .orders-pill-btn:hover,
+.lumiere-customer-root .lumiere-subtab-wrapper .earnings-pill-btn:hover,
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-pill:hover {
+  color: #111A16;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .orders-pill-btn.active,
+.lumiere-customer-root .lumiere-subtab-wrapper .earnings-pill-btn.active,
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-pill.active {
+  background: #11231E;
+  color: #FFFFFF;
+  border-color: #11231E;
+  box-shadow: 0 2px 8px rgba(17, 35, 30, 0.22);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .pill-counter {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(17, 35, 30, 0.1);
+  color: #2C3A33;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .orders-pill-btn.active .pill-counter {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .orders-support-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #55615B;
+  padding-right: 4px;
+}
+
+/* Status Dots & Chips */
+.lumiere-customer-root .lumiere-subtab-wrapper .pulse-dot-platinum,
+.lumiere-customer-root .lumiere-subtab-wrapper .pulse-dot-green {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #166534;
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.16);
+  display: inline-block;
+  flex-shrink: 0;
+  animation: pulseGlowEmerald 2s infinite ease-in-out;
+}
+
+@keyframes pulseGlowEmerald {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #F4F1EB;
+  color: #3C4742;
+  border: 1px solid #DFD9CE;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .status-chip.vault,
+.lumiere-customer-root .lumiere-subtab-wrapper .status-chip.active {
+  background: #EAF4EE;
+  color: #146C43;
+  border: 1px solid #C6E2D1;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .status-chip.in-transit {
+  background: #FDF3DF;
+  color: #8F6314;
+  border: 1px solid #EBD7AE;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .status-chip.in-transit .pulse-dot-platinum {
+  background: #B47D18;
+  box-shadow: 0 0 0 3px rgba(180, 125, 24, 0.18);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .status-chip.cancelled {
+  background: #FDF2F2;
+  color: #9B2C2C;
+  border: 1px solid #F5C6CB;
+}
+
+/* Primary & Secondary Action Buttons inside Sub-Tabs */
+.lumiere-customer-root .lumiere-subtab-wrapper .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .btn-primary {
+  background: #11231E;
+  color: #FFFFFF;
+  border: 1px solid #11231E;
+  box-shadow: 0 2px 8px rgba(17, 35, 30, 0.18);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .btn-primary:hover {
+  background: #1A382F;
+  border-color: #1A382F;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(17, 35, 30, 0.25);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .btn-secondary {
+  background: #F4F1EB;
+  border: 1px solid #DFD9CE;
+  color: #2C3A33;
+  box-shadow: none;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .btn-secondary:hover {
+  background: #EAE5DC;
+  border-color: #C5A880;
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .btn-cancel-order {
+  background: #FFF8F8;
+  border: 1px solid #EAC4C4;
+  color: #9B2C2C;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .btn-cancel-order:hover {
+  background: #FDF0F0;
+  border-color: #D48A8A;
+  color: #7F1D1D;
+}
+
+/* ==========================================================================
+   ORDERS TAB: PLACED ORDERS CARD & 5-STEP ROADMAP
+   ========================================================================== */
+.lumiere-customer-root .lumiere-subtab-wrapper .placed-orders-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .placed-order-card {
+  padding: 28px 30px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .placed-order-card:hover {
+  border-color: #D6CFBF;
+  box-shadow: 0 6px 20px rgba(18, 25, 20, 0.045);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #EFECE4;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-ref-badge {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #7A847E;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-ref-badge .bullet {
+  color: #C5BEB3;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-item-title {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  font-size: 25px;
+  font-weight: 600;
+  color: #111A16;
+  margin: 0 0 6px;
+  line-height: 1.15;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-spec-line {
+  font-size: 12px;
+  color: #636F68;
+  margin: 0;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-spec-line strong {
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .cert-tag {
+  color: #11231E;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  background: #F4F1EB;
+  border: 1px solid #E4DFD5;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-price-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  text-align: right;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-price-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #8C9690;
+  text-transform: uppercase;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-price-val {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #111A16;
+  line-height: 1.1;
+}
+
+/* Bonded Transit Banner */
+.lumiere-customer-root .lumiere-subtab-wrapper .yet-to-receive-banner {
+  background: #FAF7F0;
+  border: 1px solid #E5DCCB;
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .banner-pulse {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  color: #11231E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .banner-eta {
+  font-size: 11.5px;
+  color: #55615B;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .banner-eta strong {
+  color: #111A16;
+}
+
+/* 5-Step Horizontal Roadmap */
+.lumiere-customer-root .lumiere-subtab-wrapper .order-roadmap-section {
+  background: #FAF8F5;
+  border: 1px solid #EAE5DC;
+  border-radius: 16px;
+  padding: 24px 20px;
+  margin-bottom: 20px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .roadmap-track-container {
+  width: 100%;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .roadmap-steps-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .roadmap-step-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .node-marker-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .node-marker {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  position: relative;
+  z-index: 2;
+  background: #FFFFFF;
+  border: 2px solid #DDD6C8;
+  color: #7A847E;
+  transition: all 0.25s ease;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .step-completed .node-marker {
+  background: #11231E;
+  border-color: #11231E;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(17, 35, 30, 0.2);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .step-active .node-marker {
+  background: #FAF7F0;
+  border-color: #C5A880;
+  color: #11231E;
+  box-shadow: 0 0 0 4px rgba(197, 168, 128, 0.22);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .marker-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #11231E;
+  display: block;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .step-upcoming .node-marker {
+  background: #F4F1EB;
+  border-color: #DFD8CD;
+  color: #8C9690;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .node-idx {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .node-connector-line {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 17px);
+  width: calc(100% - 22px);
+  height: 2px;
+  background: #E2DDD2;
+  transform: translateY(-50%);
+  z-index: 1;
+  box-shadow: none;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .node-connector-line.connector-filled {
+  background: #11231E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .step-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .step-label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #111A16;
+  line-height: 1.3;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .step-active .step-label {
+  color: #11231E;
+  text-shadow: none;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .step-upcoming .step-label {
+  color: #7A847E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .step-desc {
+  font-size: 10.5px;
+  color: #636F68;
+  line-height: 1.45;
+  max-width: 180px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .step-timestamp {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #9E8047;
+  margin-top: 2px;
+}
+
+/* Order Logistics Footer */
+.lumiere-customer-root .lumiere-subtab-wrapper .order-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid #EFECE4;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .logistics-info-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .info-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #F6F3EE;
+  border: 1px solid #E5DFD3;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 11px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .pill-key {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #7A847E;
+  text-transform: uppercase;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .pill-val {
+  color: #111A16;
+  font-weight: 600;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .pill-val.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #11231E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Alert Banner */
+.lumiere-customer-root .lumiere-subtab-wrapper .order-cancel-alert-banner {
+  background: #0D221D;
+  border: 1px solid rgba(197, 168, 128, 0.45);
+  color: #FFFFFF;
+  margin: 0 0 22px;
+  border-radius: 14px;
+  padding: 14px 20px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-cancel-alert-banner .alert-icon {
+  color: #D4AF37;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .order-cancel-alert-banner .alert-text {
+  color: #FFFFFF;
+  font-size: 12px;
+}
+
+/* Received Orders Cards */
+.lumiere-customer-root .lumiere-subtab-wrapper .received-orders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .received-order-card {
+  padding: 22px 24px;
+  background: #FAF8F5;
+  border: 1px solid #E6E0D4;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .received-date {
+  font-size: 11px;
+  color: #7A847E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .received-item-name {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  font-size: 21px;
+  font-weight: 600;
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .received-specs {
+  font-size: 12px;
+  color: #636F68;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .received-info-box {
+  background: #FFFFFF;
+  border: 1px solid #E8E3D9;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .info-row {
+  font-size: 11.5px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .info-row-resale {
+  background: #FAF7F0;
+  border: 1px solid #E5DCCB;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-top: 2px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .info-key {
+  color: #636F68;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .info-val {
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .info-val.mono {
+  color: #11231E;
+}
+
+/* Resales Empty State & Table */
+.lumiere-customer-root .lumiere-subtab-wrapper .resales-empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: #636F68;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .resales-empty-glyph {
+  font-size: 28px;
+  display: block;
+  margin-bottom: 10px;
+  color: #C5A880;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .resales-empty-title {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  color: #111A16;
+  font-size: 19px;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .resales-empty-desc {
+  font-size: 12px;
+  color: #636F68;
+  max-width: 520px;
+  margin: 0 auto 18px;
+  line-height: 1.5;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .resale-channel-label,
+.lumiere-customer-root .lumiere-subtab-wrapper .resale-ask-price {
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .resale-orig-price {
+  color: #636F68;
+}
+
+/* ==========================================================================
+   EARNINGS TAB (METRICS, COMPOSITION, AUDIT, TABLE)
+   ========================================================================== */
+.lumiere-customer-root .lumiere-subtab-wrapper .dashboard-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .metric-card {
+  padding: 20px 22px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .metric-card.platinum-card {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FAF6EE 100%);
+  border-color: #DDD2BE;
+  box-shadow: 0 4px 16px rgba(17, 35, 30, 0.04);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .metric-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #6E7772;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .metric-value {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  font-size: 27px;
+  font-weight: 600;
+  color: #111A16;
+  letter-spacing: -0.01em;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .metric-change {
+  font-size: 11px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .metric-change.positive {
+  color: #146C43;
+  font-weight: 600;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .metric-change.neutral {
+  color: #7A847E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .custom-dates-picker-panel {
+  background: #FFFFFF;
+  border: 1px solid #DFD7C7;
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(18, 25, 20, 0.04);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .custom-dates-title {
+  color: #11231E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .custom-dates-hint,
+.lumiere-customer-root .lumiere-subtab-wrapper .date-input-field label {
+  color: #636F68;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .date-picker-control {
+  background: #FAF8F5;
+  border: 1px solid #DCD5C7;
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .date-separator {
+  color: #9E8047;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .breakdown-stacked-bar {
+  background: #EFECE4;
+  height: 12px;
+  border-radius: 999px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .seg-appreciation { background: #102A20; }
+.lumiere-customer-root .lumiere-subtab-wrapper .seg-yield { background: #4E7A68; }
+.lumiere-customer-root .lumiere-subtab-wrapper .seg-consignment { background: #C5A880; }
+.lumiere-customer-root .lumiere-subtab-wrapper .seg-spread { background: #8DA298; }
+
+.lumiere-customer-root .lumiere-subtab-wrapper .breakdown-legend-item {
+  background: #FAF8F5;
+  border: 1px solid #E8E3D9;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .dot-appreciation { background: #102A20; box-shadow: none; }
+.lumiere-customer-root .lumiere-subtab-wrapper .dot-yield { background: #4E7A68; box-shadow: none; }
+.lumiere-customer-root .lumiere-subtab-wrapper .dot-consignment { background: #C5A880; }
+.lumiere-customer-root .lumiere-subtab-wrapper .dot-spread { background: #8DA298; }
+
+.lumiere-customer-root .lumiere-subtab-wrapper .legend-label {
+  color: #636F68;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .legend-val {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  color: #111A16;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .legend-pct {
+  color: #146C43;
+  font-weight: 600;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .insight-stat-row {
+  border-bottom-color: #EFECE4;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .insight-stat-name {
+  color: #636F68;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .insight-stat-value {
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .vault-audit-guarantee {
+  background: #FAF7F0;
+  border: 1px solid #E5DCCB;
+  color: #4C5D54;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .dashboard-table th {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #7D8C83;
+  background: #FAF8F5;
+  border-bottom: 1px solid #EAE5DC;
+  padding: 12px 14px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .dashboard-table td {
+  color: #2C3A33;
+  border-bottom: 1px solid #F2EEE6;
+  padding: 14px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .dashboard-table tr:hover td {
+  background: #FDFBF7;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .table-mono-id {
+  color: #11231E;
+  font-weight: 600;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .stone-title,
+.lumiere-customer-root .lumiere-subtab-wrapper .ledger-asset-cell,
+.lumiere-customer-root .lumiere-subtab-wrapper .ledger-amount-cell {
+  color: #111A16;
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  font-size: 14px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .stone-cert,
+.lumiere-customer-root .lumiere-subtab-wrapper .ledger-date-cell,
+.lumiere-customer-root .lumiere-subtab-wrapper .ledger-rate-cell {
+  color: #636F68;
+  font-size: 11.5px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .category-pill {
+  background: #F4F1EB;
+  border: 1px solid #DFD8CD;
+  color: #3C4742;
+  font-size: 10px;
+}
+
+/* ==========================================================================
+   NOTIFICATIONS TAB
+   ========================================================================== */
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-item-row {
+  background: #FAF8F5;
+  border: 1px solid #EAE5DC;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-item-row.unread {
+  background: #FFFFFF;
+  border-color: #C5A880;
+  box-shadow: 0 2px 10px rgba(197, 168, 128, 0.12);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-icon-box {
+  background: #EFECE4;
+  border: 1px solid #DFD8CD;
+  color: #11231E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-title {
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .unread-dot {
+  background: #166534;
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.18);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-timestamp {
+  color: #7A847E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-description {
+  color: #55615B;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-action-btn {
+  color: #11231E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-action-btn:hover {
+  color: #9E8047;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-mark-read-btn {
+  color: #7A847E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .notif-mark-read-btn:hover {
+  color: #111A16;
+}
+
+/* ==========================================================================
+   SHOPKEEPERS TAB
+   ========================================================================== */
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-search-box {
+  background: #FAF8F5;
+  border: 1px solid #DCD5C7;
+  border-radius: 999px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .search-input {
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .search-input::placeholder {
+  color: #8C9690;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-card {
+  padding: 26px;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-card:hover {
+  border-color: #C5A880;
+  box-shadow: 0 8px 24px rgba(17, 35, 30, 0.06);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-avatar {
+  background: #11231E !important;
+  color: #D4AF37;
+  box-shadow: 0 2px 10px rgba(17, 35, 30, 0.18);
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-name {
+  font-family: 'Cormorant Garamond', 'Cinzel', serif;
+  font-size: 21px;
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-location,
+.lumiere-customer-root .lumiere-subtab-wrapper .concierge-name-preview,
+.lumiere-customer-root .lumiere-subtab-wrapper .item-carats-preview {
+  color: #636F68;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-rating {
+  color: #8F6314;
+  font-weight: 600;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-stats-box,
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-items-preview {
+  background: #FAF8F5;
+  border: 1px solid #EAE5DC;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .stat-label,
+.lumiere-customer-root .lumiere-subtab-wrapper .preview-label {
+  color: #7A847E;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .stat-val,
+.lumiere-customer-root .lumiere-subtab-wrapper .item-name-preview {
+  color: #111A16;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .stat-divider {
+  background: #E2DDD2;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .item-bullet {
+  color: #C5A880;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .preview-transit-tag {
+  background: #FDF3DF;
+  border-color: #EBD7AE;
+  color: #8F6314;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .item-tag-pending {
+  background: #FDF3DF;
+  border-color: #EBD7AE;
+  color: #8F6314;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .item-tag-vault {
+  background: #EAF4EE;
+  border-color: #C6E2D1;
+  color: #146C43;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .item-tag-cancelled {
+  background: #FDF2F2;
+  border-color: #F5C6CB;
+  color: #9B2C2C;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .shopkeeper-card-footer {
+  border-top-color: #EFECE4;
+}
+
+.lumiere-customer-root .lumiere-subtab-wrapper .card-cta-link {
+  color: #11231E;
+}
+
+/* Modals styling within customer view */
+.modal-scrollable-body {
+  max-height: calc(85vh - 160px);
+  overflow-y: auto !important;
+  padding-right: 6px;
+}
+
+.modal-sticky-footer {
+  position: sticky;
+  bottom: 0;
+  background: #0B1218;
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  gap: 12px;
+  z-index: 20;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1100px) {
+  .lumiere-customer-root .lumiere-subtab-wrapper .roadmap-steps-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .lumiere-customer-root .lumiere-subtab-wrapper .node-marker-wrap {
+    width: auto;
+    margin-bottom: 0;
+    margin-right: 14px;
+  }
+  .lumiere-customer-root .lumiere-subtab-wrapper .roadmap-step-node {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .lumiere-customer-root .lumiere-subtab-wrapper .step-text-wrap {
+    align-items: flex-start;
+  }
+  .lumiere-customer-root .lumiere-subtab-wrapper .step-desc {
+    max-width: none;
+  }
+  .lumiere-customer-root .lumiere-subtab-wrapper .node-connector-line {
+    display: none;
+  }
+  .lumiere-customer-root .lumiere-subtab-wrapper .dashboard-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .lumiere-sidebar {
+    display: none;
+  }
+  .lumiere-metrics-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lumiere-customer-root .lumiere-subtab-wrapper .received-orders-grid,
+  .lumiere-customer-root .lumiere-subtab-wrapper .shopkeepers-grid,
+  .lumiere-customer-root .lumiere-subtab-wrapper .dashboard-grid-2col {
+    grid-template-columns: 1fr;
+  }
+  .lumiere-hero-banner {
+    padding: 24px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .lumiere-hero-art-container {
+    display: none;
+  }
+  .lumiere-hero-values {
+    display: none;
+  }
+}
+

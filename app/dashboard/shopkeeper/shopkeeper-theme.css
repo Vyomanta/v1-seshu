@@ -1,0 +1,1260 @@
+/* ==========================================================================
+   LUMIÈRE SHOPKEEPER DASHBOARD THEME (ss1 LUXURY SPECIFICATION)
+   Emerald & Warm Ivory Haute Joaillerie Design System
+   ========================================================================== */
+
+/* Hero Banner Layout */
+.lumiere-shopkeeper-hero-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1440px;
+  position: relative;
+  padding: 12px 36px 6px;
+  gap: 24px;
+}
+
+.lumiere-shopkeeper-sketch-col {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  max-width: 620px;
+  padding: 0 16px;
+}
+
+.lumiere-shopkeeper-sketch-img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 4px 12px rgba(17, 35, 30, 0.04));
+}
+
+.lumiere-shopkeeper-pillar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-left: 20px;
+  min-width: 90px;
+}
+
+.lumiere-pillar-diamond-icon {
+  margin-bottom: 2px;
+}
+
+.lumiere-pillar-word {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #C5A880;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* Metric Cards Grid Responsive */
+.lumiere-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 4px 36px 22px;
+}
+
+@media (max-width: 1440px) {
+  .lumiere-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .lumiere-metrics-grid {
+    grid-template-columns: 1fr;
+    margin: 4px 16px 20px;
+  }
+}
+
+.lumiere-metric-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lumiere-metric-badge-dropdown {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.lumiere-metric-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  position: relative;
+  min-height: 58px;
+}
+
+.lumiere-metric-number-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  z-index: 2;
+  max-width: calc(100% - 70px);
+}
+
+.lumiere-metric-value {
+  font-family: 'Cormorant Garamond', 'Montserrat', serif;
+  font-size: clamp(22px, 1.8vw, 28px);
+  font-weight: 600;
+  color: #111A16;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.lumiere-metric-sub {
+  font-size: 10.5px;
+  color: #7A847E;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Metric Cards & Sketch Graphic */
+.lumiere-metric-art-box {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  width: 72px;
+  height: 58px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lumiere-metric-sketch-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  opacity: 0.92;
+  transition: transform 0.25s ease;
+}
+
+.lumiere-metric-card:hover .lumiere-metric-sketch-img {
+  transform: scale(1.06);
+}
+
+/* Subnav Tabs (Trader pills inside shared .lumiere-subnav-bar) */
+.lumiere-subnav-tab {
+  flex: 1 1 auto;
+  min-width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 16px;
+  color: #55615B;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.lumiere-subnav-tab:hover {
+  color: #111A16;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.lumiere-subnav-tab.active {
+  background: #11231E;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(17, 35, 30, 0.2);
+}
+
+.lumiere-subnav-tab.active .lumiere-subnav-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+/* Overview Recent Orders Status Badges */
+.lumiere-order-status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.lumiere-order-status-badge.in-progress {
+  background: #FDF3DF;
+  color: #A3731E;
+  border: 1px solid rgba(163, 115, 30, 0.2);
+}
+
+.lumiere-order-status-badge.confirmed {
+  background: #E5F4EC;
+  color: #1A6C40;
+  border: 1px solid rgba(26, 108, 64, 0.2);
+}
+
+.lumiere-order-status-badge.packed {
+  background: #E6F0FA;
+  color: #205995;
+  border: 1px solid rgba(32, 89, 149, 0.2);
+}
+
+.lumiere-order-status-badge.completed {
+  background: #E5F4EC;
+  color: #1A6C40;
+  border: 1px solid rgba(26, 108, 64, 0.2);
+}
+
+/* Donut Chart Legend Styling */
+.lumiere-donut-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 0;
+}
+
+.lumiere-donut-chart-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+}
+
+.lumiere-donut-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lumiere-donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.lumiere-donut-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #16201B;
+  line-height: 1;
+}
+
+.lumiere-donut-lbl {
+  font-size: 10px;
+  color: #7A8981;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.lumiere-donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.lumiere-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.lumiere-legend-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.lumiere-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lumiere-legend-text {
+  color: #38473F;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lumiere-legend-pct {
+  color: #6C7A72;
+  font-weight: 500;
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Bar Chart Styling */
+.lumiere-barchart-container {
+  display: flex;
+  height: 160px;
+  position: relative;
+  margin-top: 10px;
+}
+
+.lumiere-y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 12px;
+  font-size: 9.5px;
+  color: #8C9992;
+  font-weight: 500;
+  text-align: right;
+  min-width: 32px;
+}
+
+.lumiere-bars-track {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.lumiere-grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #EAE5DC;
+  pointer-events: none;
+}
+
+.lumiere-bars-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 130px;
+  position: relative;
+  z-index: 2;
+  padding: 0 8px;
+}
+
+.lumiere-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.lumiere-bar-wrapper {
+  height: 110px;
+  width: 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.lumiere-bar-fill {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: #D8D2C5;
+  transition: height 0.4s ease, background 0.2s ease;
+}
+
+.lumiere-bar-fill.active {
+  background: #112A22;
+}
+
+.lumiere-bar-label {
+  font-size: 10.5px;
+  color: #6B7A72;
+  font-weight: 500;
+}
+
+/* Luxury Tables & Cards for Shopkeeper Content */
+.lumiere-shopkeeper-content-section {
+  padding: 0 36px 40px;
+}
+
+.lumiere-section-card {
+  background: #FFFFFF;
+  border: 1px solid #E8E3D9;
+  border-radius: 18px;
+  padding: 24px 28px;
+  box-shadow: 0 2px 10px rgba(18, 25, 20, 0.02);
+  margin-bottom: 24px;
+}
+
+.lumiere-section-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.lumiere-section-title {
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #111A16;
+  margin: 0 0 4px;
+}
+
+.lumiere-section-subtitle {
+  font-size: 12px;
+  color: #6A7870;
+  margin: 0;
+}
+
+.lumiere-luxury-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.lumiere-luxury-table th {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7D8C83;
+  padding: 12px 14px;
+  border-bottom: 1px solid #ECE7DE;
+  text-align: left;
+  background: #FAF8F5;
+}
+
+.lumiere-luxury-table th:first-child {
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.lumiere-luxury-table th:last-child {
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.lumiere-luxury-table td {
+  padding: 14px 14px;
+  border-bottom: 1px solid #F0EBE3;
+  font-size: 12.5px;
+  color: #2C3A33;
+}
+
+.lumiere-luxury-table tr:hover td {
+  background: #FDFBF7;
+}
+
+/* Status Chips */
+.lumiere-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lumiere-status-chip.approved,
+.lumiere-status-chip.live {
+  background: #E5F4EC;
+  color: #1A6C40;
+  border: 1px solid rgba(26, 108, 64, 0.25);
+}
+
+.lumiere-status-chip.pending {
+  background: #FDF3DF;
+  color: #A3731E;
+  border: 1px solid rgba(163, 115, 30, 0.25);
+}
+
+.lumiere-status-chip.showcase {
+  background: #F2ECE0;
+  color: #554428;
+  border: 1px solid #DDD3C1;
+}
+
+/* Modal Luxury Styling */
+.lumiere-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 27, 23, 0.72);
+  backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lumiere-modal-dialog {
+  background: #FAF8F5;
+  border: 1px solid #DDD5C7;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 680px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  animation: lumiereModalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes lumiereModalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.lumiere-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 28px;
+  background: #F2EFE8;
+  border-bottom: 1px solid #E4DED2;
+}
+
+.lumiere-modal-title {
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #111A16;
+  margin: 0;
+}
+
+.lumiere-modal-close-btn {
+  background: #E5DFD4;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3B4B42;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.lumiere-modal-close-btn:hover {
+  background: #D9D2C4;
+  color: #111A16;
+}
+
+.lumiere-form-grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.lumiere-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lumiere-form-field label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #55665D;
+}
+
+.lumiere-form-input {
+  background: #FFFFFF;
+  border: 1px solid #DCD5C7;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: #1B2923;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: inherit;
+}
+
+.lumiere-form-input:focus {
+  border-color: #1B4D3E;
+  box-shadow: 0 0 0 3px rgba(27, 77, 62, 0.12);
+}
+
+.lumiere-notice-box {
+  background: #F0ECE2;
+  border: 1px solid #DFD7C7;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.lumiere-notice-icon {
+  color: #C5A880;
+  font-size: 16px;
+}
+
+.lumiere-notice-text {
+  font-size: 11.5px;
+  color: #4C5D54;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Overview Grid Responsive & Sizing */
+.lumiere-overview-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.4fr;
+  gap: 18px;
+  margin: 0 36px 36px;
+}
+
+@media (max-width: 1400px) {
+  .lumiere-overview-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lumiere-orders-card {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .lumiere-overview-grid {
+    grid-template-columns: 1fr;
+    margin: 0 16px 28px;
+  }
+  .lumiere-orders-card {
+    grid-column: span 1;
+  }
+}
+
+/* Trader Hero Banner Layout (Matching ss1) */
+.lumiere-trader-hero-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1440px;
+  position: relative;
+  padding: 12px 36px 6px;
+  gap: 24px;
+}
+
+.lumiere-trader-sketch-col {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  position: relative;
+  max-width: 680px;
+  padding: 0 16px;
+}
+
+.lumiere-trader-sketch-img {
+  width: 100%;
+  max-height: 230px;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 4px 14px rgba(17, 35, 30, 0.04));
+}
+
+/* ==========================================================================
+   LUMIÈRE ADMIN & GOVERNANCE DESK EXTENSIONS
+   Haute Joaillerie Action Buttons, Badges, & Tables
+   ========================================================================== */
+
+/* Hero Outline Action Buttons (Audit, Marketplace) */
+.lumiere-btn-hero-outline,
+button.lumiere-btn-hero-outline,
+a.lumiere-btn-hero-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #FAF8F5;
+  color: #11231E !important;
+  border: 1px solid #D6CEBE;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(17, 35, 30, 0.05);
+  line-height: normal;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  white-space: nowrap;
+}
+
+.lumiere-btn-hero-outline:hover,
+button.lumiere-btn-hero-outline:hover,
+a.lumiere-btn-hero-outline:hover {
+  background: #ECE7DD;
+  border-color: #C5A880;
+  color: #0B1B17 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(17, 35, 30, 0.1);
+}
+
+.lumiere-btn-hero-gold,
+button.lumiere-btn-hero-gold,
+a.lumiere-btn-hero-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #FDF9F0;
+  color: #7D6026 !important;
+  border: 1px solid #DCCAA5;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  line-height: normal;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  white-space: nowrap;
+}
+
+.lumiere-btn-hero-gold:hover,
+button.lumiere-btn-hero-gold:hover,
+a.lumiere-btn-hero-gold:hover {
+  background: #F8EED9;
+  border-color: #B89047;
+  color: #5A4315 !important;
+  transform: translateY(-1px);
+}
+
+/* Table Governance Action Buttons (Approve & Reject) */
+.lumiere-btn-approve,
+button.lumiere-btn-approve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #11231E;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(197, 168, 128, 0.45);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 4px rgba(17, 35, 30, 0.15);
+  white-space: nowrap;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: normal;
+}
+
+.lumiere-btn-approve:hover,
+button.lumiere-btn-approve:hover {
+  background: #1A382F;
+  border-color: #C5A880;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(17, 35, 30, 0.25);
+}
+
+.lumiere-btn-reject,
+button.lumiere-btn-reject {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #FFFFFF;
+  color: #C53030 !important;
+  border: 1px solid #FEB2B2;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: normal;
+}
+
+.lumiere-btn-reject:hover,
+button.lumiere-btn-reject:hover {
+  background: #FFF5F5;
+  border-color: #E53E3E;
+  color: #9B2C2C !important;
+  transform: translateY(-1px);
+}
+
+/* Header Section Link Button (Browse Live Marketplace ➔) */
+.lumiere-section-header-link,
+a.lumiere-section-header-link,
+button.lumiere-section-header-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ECE7DD;
+  color: #2C3A33 !important;
+  border: 1px solid #DDD5C7;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  white-space: nowrap;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: normal;
+}
+
+.lumiere-section-header-link:hover,
+a.lumiere-section-header-link:hover,
+button.lumiere-section-header-link:hover {
+  background: #E2DCD1;
+  border-color: #C5A880;
+  color: #111A16 !important;
+  transform: translateY(-1px);
+}
+
+/* Cert Badge & Mono ID */
+.lumiere-cert-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 10.5px;
+  background: #F0ECE4;
+  color: #4A5650;
+  border: 1px solid #DFD9CE;
+  font-weight: 600;
+}
+
+.lumiere-mono-ref {
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4A5650;
+}
+
+/* Table Actions & Cell Layout */
+.lumiere-action-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.lumiere-cell-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Dual Grid for Audits & Platform Roles */
+.lumiere-dual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1024px) {
+  .lumiere-dual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Multi-Card Grids & Spacing */
+.lumiere-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  .lumiere-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lumiere-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+  .lumiere-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lumiere-space-y {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lumiere-list-card {
+  padding: 18px 22px;
+  border-radius: 12px;
+  border: 1px solid #E8E3D9;
+  background: #FAF8F5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.2s ease;
+}
+
+.lumiere-list-card:hover {
+  background: #F5EFE6;
+  border-color: #DCCAA5;
+}
+
+.lumiere-stat-box {
+  padding: 20px;
+  border-radius: 12px;
+  background: #FAF8F5;
+  border: 1px solid #E8E3D9;
+}
+
+/* Alert Notification Banner */
+.lumiere-gov-alert {
+  margin: 0 36px 20px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: #0D221D;
+  border: 1px solid rgba(197, 168, 128, 0.45);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 16px rgba(11, 27, 23, 0.15);
+}
+
+.lumiere-gov-alert-close {
+  background: transparent;
+  border: none;
+  color: #C5A880;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 4px 8px;
+  transition: color 0.15s ease;
+  line-height: 1;
+}
+
+.lumiere-gov-alert-close:hover {
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   UNIVERSAL LUXURY BUTTONS, ALERTS & LAYOUT HELPERS (NO TAILWIND REQUIRED)
+   ========================================================================== */
+.lumiere-btn-primary,
+button.lumiere-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #11231E;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(197, 168, 128, 0.45);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.2;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: 0 2px 6px rgba(17, 35, 30, 0.16);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumiere-btn-primary:hover:not(:disabled),
+button.lumiere-btn-primary:hover:not(:disabled) {
+  background: #1A382F;
+  border-color: #C5A880;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(17, 35, 30, 0.24);
+}
+
+.lumiere-btn-primary.sm,
+button.lumiere-btn-primary.sm {
+  padding: 6px 13px;
+  font-size: 11px;
+}
+
+.lumiere-btn-secondary,
+button.lumiere-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #EAE5DC;
+  color: #23302A !important;
+  border: 1px solid #D6CEBE;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.2;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: all 0.2s ease;
+}
+
+.lumiere-btn-secondary:hover:not(:disabled),
+button.lumiere-btn-secondary:hover:not(:disabled) {
+  background: #E0D9CB;
+  border-color: #C5A880;
+  color: #0B1B17 !important;
+  transform: translateY(-1px);
+}
+
+.lumiere-btn-secondary.sm,
+button.lumiere-btn-secondary.sm {
+  padding: 6px 13px;
+  font-size: 11px;
+}
+
+.lumiere-btn-danger,
+button.lumiere-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #FFF5F5;
+  color: #B91C1C !important;
+  border: 1px solid #FCA5A5;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.2;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: all 0.2s ease;
+}
+
+.lumiere-btn-danger:hover:not(:disabled),
+button.lumiere-btn-danger:hover:not(:disabled) {
+  background: #FEE2E2;
+  border-color: #DC2626;
+  color: #991B1B !important;
+  transform: translateY(-1px);
+}
+
+.lumiere-btn-danger.sm,
+button.lumiere-btn-danger.sm {
+  padding: 6px 13px;
+  font-size: 11px;
+}
+
+.lumiere-btn-warning,
+button.lumiere-btn-warning {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #FFFBEB;
+  color: #92400E !important;
+  border: 1px solid #FCD34D;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.2;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: all 0.2s ease;
+}
+
+.lumiere-btn-warning:hover:not(:disabled),
+button.lumiere-btn-warning:hover:not(:disabled) {
+  background: #FEF3C7;
+  border-color: #D97706;
+}
+
+.lumiere-btn-primary:disabled,
+.lumiere-btn-secondary:disabled,
+.lumiere-btn-danger:disabled,
+.lumiere-btn-warning:disabled,
+.lumiere-btn-approve:disabled,
+.lumiere-btn-reject:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.lumiere-alert-banner {
+  margin: 0 36px 20px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 2px 10px rgba(17, 35, 30, 0.06);
+}
+
+.lumiere-alert-banner.amber {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #78350F;
+}
+
+.lumiere-alert-banner.emerald {
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #065F46;
+}
+
+.lumiere-alert-banner-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 2px 6px;
+  line-height: 1;
+}
+
+.lumiere-inline-notice {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #78350F;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lumiere-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lumiere-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.lumiere-card-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.lumiere-item-tile {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #FAF8F5;
+  border: 1px solid #E4DED2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lumiere-empty-cell {
+  text-align: center;
+  font-size: 12.5px;
+  color: #6B7280;
+  padding: 28px 16px;
+}
+
+.lumiere-sidebar-badge {
+  margin-left: auto;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.18);
+  color: #E8C97A;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  white-space: nowrap;
+}
+

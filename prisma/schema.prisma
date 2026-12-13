@@ -1,0 +1,692 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// 1. IDENTITY, ORGANIZATIONS & SESSIONS
+// ============================================================================
+
+enum UserRole {
+  CUSTOMER
+  SHOPKEEPER
+  TRADER
+  ADMIN
+}
+
+enum OrganizationType {
+  BOUTIQUE
+  TRADING_HOUSE
+  CUSTODIAN
+}
+
+enum KycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+model Organization {
+  id                 String           @id @default(cuid())
+  code               String           @unique
+  name               String
+  type               OrganizationType
+  badge              String?
+  location           String
+  kycStatus          KycStatus        @default(PENDING)
+  rating             Decimal?         @db.Decimal(3, 2)
+  responseSpeedLabel String?
+  defaultVaultId     String?
+  defaultVault       VaultDepository? @relation(fields: [defaultVaultId], references: [id])
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  users                   User[]
+  ownedAssets             DiamondAsset[]          @relation("AssetOwnerOrg")
+  originatedAssets        DiamondAsset[]          @relation("AssetOriginBoutique")
+  wholesaleListings       WholesaleListing[]
+  wholesaleBids           WholesaleBid[]          @relation("BidBuyerOrg")
+  wholesaleRequests       WholesaleTradeRequest[] @relation("TradeReqBuyerOrg")
+  targetedTradeRequests   WholesaleTradeRequest[] @relation("TradeReqTargetTrader")
+  wholesaleOrdersAsSeller WholesaleOrder[]        @relation("WholesaleSellerOrg")
+  wholesaleOrdersAsBuyer  WholesaleOrder[]        @relation("WholesaleBuyerOrg")
+  memoLinesGranted        MemoCreditLine[]        @relation("MemoTraderOrg")
+  memoLinesReceived       MemoCreditLine[]        @relation("MemoShopkeeperOrg")
+  retailListings          RetailListing[]         @relation("RetailListingSellerOrg")
+  retailOrdersAsSeller    RetailOrder[]           @relation("RetailOrderSellerOrg")
+  buybacksAsBoutique      BoutiqueBuyback[]
+  escrowAccount           EscrowAccount?
+  chatThreadsAsShopkeeper ChatThread[]            @relation("ChatShopkeeperOrg")
+  chatThreadsAsTrader     ChatThread[]            @relation("ChatTraderOrg")
+  bespokeDesignsAssigned  BespokeDesign[]         @relation("BoutiqueBespokeDesigns")
+
+  @@index([type, kycStatus])
+}
+
+model User {
+  id             String        @id @default(cuid())
+  email          String        @unique
+  passwordHash   String
+  fullName       String
+  collectorAlias String?       @unique
+  role           UserRole
+  kycStatus      KycStatus     @default(PENDING)
+  isActive       Boolean       @default(true)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  title          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  sessions              Session[]
+  ownedAssets           DiamondAsset[]       @relation("AssetOwnerUser")
+  retailListings        RetailListing[]      @relation("RetailListingSellerUser")
+  reviewedListings      RetailListing[]      @relation("RetailListingReviewer")
+  retailOrdersAsBuyer   RetailOrder[]        @relation("RetailOrderBuyerUser")
+  retailOrdersAsSeller  RetailOrder[]        @relation("RetailOrderSellerUser")
+  buybacksAsCustomer    BoutiqueBuyback[]
+  escrowAccount         EscrowAccount?
+  yieldEntries          CustomerYieldEntry[]
+  chatThreadsAsCustomer ChatThread[]         @relation("ChatCustomerUser")
+  chatMessages          ChatMessage[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  bespokeDesigns        BespokeDesign[]      @relation("CustomerBespokeDesigns")
+
+  @@index([role, kycStatus])
+  @@index([organizationId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ============================================================================
+// 2. VAULT DEPOSITORIES, AUDITS & PHYSICAL DIAMOND ASSETS
+// ============================================================================
+
+enum DiamondShape {
+  ROUND_BRILLIANT
+  CUSHION
+  EMERALD
+  RADIANT
+  OVAL
+  PEAR
+  MARQUISE
+  ASSCHER
+}
+
+enum AssetCategory {
+  SOLITAIRE
+  PARCEL
+  RING
+  EARRINGS
+  BRACELET
+  OTHER
+}
+
+enum CustodyStatus {
+  TRADER_VAULT
+  BOUTIQUE_SHOWROOM
+  BONDED_TRANSIT
+  CUSTOMER_VAULT
+  ESCROW_LOCKED
+}
+
+model VaultDepository {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String
+  city            String
+  country         String
+  insuredCapCents BigInt
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  organizations Organization[]
+  assets        DiamondAsset[]
+  audits        VaultAudit[]
+}
+
+model VaultAudit {
+  id                String          @id @default(cuid())
+  depositoryId      String
+  depository        VaultDepository @relation(fields: [depositoryId], references: [id])
+  auditorFirm       String
+  assuranceStandard String          @default("ISAE 3402 Type II")
+  verifiedStones    Int
+  verifiedCarats    Decimal         @db.Decimal(12, 2)
+  reserveValueCents BigInt
+  status            String          @default("VERIFIED")
+  certificateRef    String          @unique
+  reportUrl         String?
+  auditedAt         DateTime
+  createdAt         DateTime        @default(now())
+
+  @@index([depositoryId, auditedAt])
+}
+
+model DiamondAsset {
+  id                String           @id @default(cuid())
+  sku               String           @unique
+  name              String
+  category          AssetCategory    @default(SOLITAIRE)
+  shape             DiamondShape
+  carats            Decimal          @db.Decimal(10, 2)
+  colorGrade        String
+  clarityGrade      String
+  certLab           String
+  certNumber        String           @unique
+  laserInscription  String?
+  symmetry          String?
+  fluorescence      String?
+  description       String?
+
+  custodyStatus     CustodyStatus
+  depositoryId      String?
+  depository        VaultDepository? @relation(fields: [depositoryId], references: [id])
+  vaultReceiptRef   String?
+  ownerOrgId        String?
+  ownerOrg          Organization?    @relation("AssetOwnerOrg", fields: [ownerOrgId], references: [id])
+  ownerUserId       String?
+  ownerUser         User?            @relation("AssetOwnerUser", fields: [ownerUserId], references: [id])
+
+  // Private to the owning Boutique — never serialized to Customer or other Shopkeepers
+  boutiqueCostCents BigInt?
+  // Originating boutique for 96% guaranteed buyback eligibility
+  originBoutiqueId  String?
+  originBoutique    Organization?    @relation("AssetOriginBoutique", fields: [originBoutiqueId], references: [id])
+
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  wholesaleListings WholesaleListing[]
+  wholesaleOrders   WholesaleOrder[]
+  retailListings    RetailListing[]
+  retailOrders      RetailOrder[]
+  buybacks          BoutiqueBuyback[]
+  yieldEntries      CustomerYieldEntry[]
+
+  @@index([ownerOrgId, custodyStatus])
+  @@index([ownerUserId, custodyStatus])
+  @@index([shape, category])
+}
+
+// ============================================================================
+// 3. TIER 1: WHOLESALE B2B EXCHANGE (TRADER <-> SHOPKEEPER ONLY)
+// ============================================================================
+
+enum WholesaleListingStatus {
+  DRAFT
+  PUBLISHED
+  RESERVED
+  SOLD
+  UNPUBLISHED
+}
+
+enum BidStatus {
+  PENDING
+  COUNTERED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum WholesaleOrderStatus {
+  PENDING_ESCROW
+  IN_ESCROW
+  DISPATCHED
+  FULFILLED
+  CANCELLED
+}
+
+model WholesaleListing {
+  id                 String                 @id @default(cuid())
+  referenceCode      String                 @unique
+  assetId            String
+  asset              DiamondAsset           @relation(fields: [assetId], references: [id])
+  traderOrgId        String
+  traderOrg          Organization           @relation(fields: [traderOrgId], references: [id])
+  askingPriceCents   BigInt
+  pricePerCaratCents BigInt
+  rapaportSpreadBps  Int?
+  status             WholesaleListingStatus @default(DRAFT)
+  publishedAt        DateTime?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  bids   WholesaleBid[]
+  orders WholesaleOrder[]
+
+  @@index([status, createdAt])
+  @@index([traderOrgId, status])
+  @@index([assetId, status])
+}
+
+model WholesaleBid {
+  id                String           @id @default(cuid())
+  referenceCode     String           @unique
+  listingId         String
+  listing           WholesaleListing @relation(fields: [listingId], references: [id])
+  buyerOrgId        String
+  buyerOrg          Organization     @relation("BidBuyerOrg", fields: [buyerOrgId], references: [id])
+  offeredPriceCents BigInt
+  counterPriceCents BigInt?
+  note              String?
+  status            BidStatus        @default(PENDING)
+  expiresAt         DateTime?
+  respondedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([listingId, status])
+  @@index([buyerOrgId, status])
+}
+
+model WholesaleTradeRequest {
+  id                String        @id @default(cuid())
+  referenceCode     String        @unique
+  buyerOrgId        String
+  buyerOrg          Organization  @relation("TradeReqBuyerOrg", fields: [buyerOrgId], references: [id])
+  targetTraderOrgId String?
+  targetTraderOrg   Organization? @relation("TradeReqTargetTrader", fields: [targetTraderOrgId], references: [id])
+  specification     String
+  budgetCapCents    BigInt
+  status            String        @default("OPEN")
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([status, targetTraderOrgId])
+  @@index([buyerOrgId])
+}
+
+model WholesaleOrder {
+  id               String               @id @default(cuid())
+  orderNumber      String               @unique
+  assetId          String
+  asset            DiamondAsset         @relation(fields: [assetId], references: [id])
+  listingId        String?
+  listing          WholesaleListing?    @relation(fields: [listingId], references: [id])
+  sellerOrgId      String
+  sellerOrg        Organization         @relation("WholesaleSellerOrg", fields: [sellerOrgId], references: [id])
+  buyerOrgId       String
+  buyerOrg         Organization         @relation("WholesaleBuyerOrg", fields: [buyerOrgId], references: [id])
+  amountCents      BigInt
+  platformFeeCents BigInt               @default(0)
+  usedMemoCredit   Boolean              @default(false)
+  status           WholesaleOrderStatus @default(IN_ESCROW)
+  courierName      String?
+  trackingCode     String?
+  idempotencyKey   String               @unique
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  @@index([sellerOrgId, status])
+  @@index([buyerOrgId, status])
+}
+
+model MemoCreditLine {
+  id               String       @id @default(cuid())
+  traderOrgId      String
+  traderOrg        Organization @relation("MemoTraderOrg", fields: [traderOrgId], references: [id])
+  shopkeeperOrgId  String
+  shopkeeperOrg    Organization @relation("MemoShopkeeperOrg", fields: [shopkeeperOrgId], references: [id])
+  creditLimitCents BigInt
+  utilizedCents    BigInt       @default(0)
+  isActive         Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@unique([traderOrgId, shopkeeperOrgId])
+  @@index([shopkeeperOrgId])
+}
+
+// ============================================================================
+// 4. TIER 2 & 3: RETAIL MARKETPLACE, ORDERS & BOUTIQUE BUYBACKS
+// ============================================================================
+
+enum RetailSellerChannel {
+  BOUTIQUE_PRIMARY
+  COLLECTOR_RESALE
+}
+
+enum RetailListingStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SOLD
+  DELISTED
+}
+
+enum DeliveryPreference {
+  SWISS_FREEPORT_VAULT
+  ARMORED_COURIER
+}
+
+enum RetailOrderStatus {
+  ORDER_PLACED
+  VAULT_VERIFICATION
+  SHIPPED_ARMORED
+  OUT_FOR_DELIVERY
+  DELIVERED_CUSTODY
+  CANCELLED
+}
+
+model RetailListing {
+  id                String              @id @default(cuid())
+  referenceCode     String              @unique
+  assetId           String
+  asset             DiamondAsset        @relation(fields: [assetId], references: [id])
+  channel           RetailSellerChannel
+  sellerOrgId       String?
+  sellerOrg         Organization?       @relation("RetailListingSellerOrg", fields: [sellerOrgId], references: [id])
+  sellerUserId      String?
+  sellerUser        User?               @relation("RetailListingSellerUser", fields: [sellerUserId], references: [id])
+  sourceOrderId     String?
+  askingPriceCents  BigInt
+  sellerNote        String?
+  status            RetailListingStatus @default(PENDING_APPROVAL)
+  reviewedByAdminId String?
+  reviewedByAdmin   User?               @relation("RetailListingReviewer", fields: [reviewedByAdminId], references: [id])
+  reviewedAt        DateTime?
+  rejectionReason   String?
+  submittedAt       DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  orders RetailOrder[]
+
+  @@index([status, channel, submittedAt])
+  @@index([sellerOrgId, status])
+  @@index([sellerUserId, status])
+  @@index([assetId, status])
+}
+
+model RetailOrder {
+  id                  String             @id @default(cuid())
+  orderNumber         String             @unique
+  listingId           String
+  listing             RetailListing      @relation(fields: [listingId], references: [id])
+  assetId             String
+  asset               DiamondAsset       @relation(fields: [assetId], references: [id])
+  buyerUserId         String
+  buyerUser           User               @relation("RetailOrderBuyerUser", fields: [buyerUserId], references: [id])
+  sellerOrgId         String?
+  sellerOrg           Organization?      @relation("RetailOrderSellerOrg", fields: [sellerOrgId], references: [id])
+  sellerUserId        String?
+  sellerUser          User?              @relation("RetailOrderSellerUser", fields: [sellerUserId], references: [id])
+  priceCents          BigInt
+  platformFeeCents    BigInt
+  deliveryPreference  DeliveryPreference
+  status              RetailOrderStatus  @default(ORDER_PLACED)
+  courierName         String?
+  trackingCode        String?
+  insuranceValueCents BigInt?
+  vaultReceiptRef     String?
+  estDeliveryAt       DateTime?
+  deliveredAt         DateTime?
+  cancelledAt         DateTime?
+  cancellationReason  String?
+  idempotencyKey      String             @unique
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  trackingEvents OrderTrackingEvent[]
+  buyback        BoutiqueBuyback?
+
+  @@index([listingId, status])
+  @@index([buyerUserId, status])
+  @@index([sellerOrgId, status])
+  @@index([sellerUserId, status])
+}
+
+model OrderTrackingEvent {
+  id          String            @id @default(cuid())
+  orderId     String
+  order       RetailOrder       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  stage       RetailOrderStatus
+  label       String
+  description String
+  recordedAt  DateTime          @default(now())
+
+  @@index([orderId, recordedAt])
+}
+
+enum BuybackStatus {
+  PENDING_SETTLEMENT
+  SETTLED
+  FAILED
+}
+
+model BoutiqueBuyback {
+  id                 String        @id @default(cuid())
+  referenceCode      String        @unique
+  originalOrderId    String        @unique
+  originalOrder      RetailOrder   @relation(fields: [originalOrderId], references: [id])
+  assetId            String
+  asset              DiamondAsset  @relation(fields: [assetId], references: [id])
+  customerUserId     String
+  customerUser       User          @relation(fields: [customerUserId], references: [id])
+  shopkeeperOrgId    String
+  shopkeeperOrg      Organization  @relation(fields: [shopkeeperOrgId], references: [id])
+  originalPriceCents BigInt
+  buybackRateBps     Int           @default(9600)
+  payoutCents        BigInt
+  status             BuybackStatus @default(SETTLED)
+  idempotencyKey     String        @unique
+  settledAt          DateTime      @default(now())
+
+  @@index([shopkeeperOrgId, settledAt])
+  @@index([customerUserId, settledAt])
+}
+
+// ============================================================================
+// 5. ESCROW LEDGER, EARNINGS, CHAT, NOTIFICATIONS & AUDIT LOGS
+// ============================================================================
+
+enum EscrowAccountType {
+  CUSTOMER_CASH_VAULT
+  BOUTIQUE_LIQUIDITY
+  TRADER_SETTLEMENT
+  PLATFORM_ESCROW_POOL
+  PLATFORM_REVENUE
+}
+
+enum LedgerEntryType {
+  DEPOSIT
+  ESCROW_LOCK
+  ESCROW_RELEASE
+  ORDER_REFUND
+  BUYBACK_PAYOUT
+  PLATFORM_COMMISSION
+  STAKING_YIELD
+  WITHDRAWAL
+}
+
+model EscrowAccount {
+  id             String            @id @default(cuid())
+  code           String?           @unique
+  accountType    EscrowAccountType
+  userId         String?           @unique
+  user           User?             @relation(fields: [userId], references: [id])
+  organizationId String?           @unique
+  organization   Organization?     @relation(fields: [organizationId], references: [id])
+  availableCents BigInt            @default(0)
+  lockedCents    BigInt            @default(0)
+  currency       String            @default("USD")
+  updatedAt      DateTime          @updatedAt
+
+  entries EscrowLedgerEntry[]
+}
+
+model EscrowLedgerEntry {
+  id             String          @id @default(cuid())
+  accountId      String
+  account        EscrowAccount   @relation(fields: [accountId], references: [id])
+  type           LedgerEntryType
+  deltaCents     BigInt
+  balanceAfter   BigInt
+  referenceType  String
+  referenceId    String
+  idempotencyKey String
+  description    String
+  createdAt      DateTime        @default(now())
+
+  @@unique([accountId, idempotencyKey])
+  @@index([accountId, createdAt])
+  @@index([referenceType, referenceId])
+}
+
+model CustomerYieldEntry {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id])
+  assetId     String
+  asset       DiamondAsset @relation(fields: [assetId], references: [id])
+  category    String
+  rateLabel   String
+  amountCents BigInt
+  status      String       @default("CLEARED")
+  recordedAt  DateTime     @default(now())
+
+  @@index([userId, recordedAt])
+}
+
+enum ChatThreadType {
+  CONCIERGE_B2C
+  OTC_B2B
+}
+
+model ChatThread {
+  id              String         @id @default(cuid())
+  type            ChatThreadType
+  customerUserId  String?
+  customerUser    User?          @relation("ChatCustomerUser", fields: [customerUserId], references: [id])
+  shopkeeperOrgId String
+  shopkeeperOrg   Organization   @relation("ChatShopkeeperOrg", fields: [shopkeeperOrgId], references: [id])
+  traderOrgId     String?
+  traderOrg       Organization?  @relation("ChatTraderOrg", fields: [traderOrgId], references: [id])
+  isDisputed      Boolean        @default(false)
+  disputeOpenedAt DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  messages ChatMessage[]
+
+  @@unique([customerUserId, shopkeeperOrgId])
+  @@unique([traderOrgId, shopkeeperOrgId])
+  @@index([shopkeeperOrgId, type])
+}
+
+model ChatMessage {
+  id           String     @id @default(cuid())
+  threadId     String
+  thread       ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderUserId String
+  senderUser   User       @relation(fields: [senderUserId], references: [id])
+  body         String
+  createdAt    DateTime   @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    String
+  title       String
+  description String
+  actionPath  String?
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorUserId  String
+  actorUser    User     @relation(fields: [actorUserId], references: [id])
+  actorRole    UserRole
+  action       String
+  entityType   String
+  entityId     String
+  metadataJson Json?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorUserId, createdAt])
+}
+
+// ============================================================================
+// 6. BESPOKE 3D ATELIER (CUSTOMER CREATES -> SHOPKEEPER QUOTES & DOWNLOADS CAD)
+// ============================================================================
+
+enum BespokeDesignStatus {
+  GENERATING_3D
+  READY_3D
+  SUBMITTED_TO_BOUTIQUE
+  QUOTED
+  IN_CAD_PRODUCTION
+  COMPLETED
+  CANCELLED
+}
+
+model BespokeDesign {
+  id                  String              @id @default(cuid())
+  referenceCode       String              @unique
+  title               String
+  status              BespokeDesignStatus @default(GENERATING_3D)
+
+  customerUserId      String
+  customerUser        User                @relation("CustomerBespokeDesigns", fields: [customerUserId], references: [id])
+  shopkeeperOrgId     String?
+  shopkeeperOrg       Organization?       @relation("BoutiqueBespokeDesigns", fields: [shopkeeperOrgId], references: [id])
+  chatThreadId        String?
+
+  meshyTaskId         String?             @unique
+  approvedImageBase64 String?             @db.Text
+  thumbnailUrl        String?
+
+  ringSize            String              @default("US 7 (17.3 mm)")
+  ringDiameterMm      Float               @default(17.35)
+  mainShape           String              @default("Keep Original")
+  mainSize            String              @default("Keep Original")
+  mainColor           String              @default("Keep Original")
+  sideShape           String              @default("Keep Original")
+  sideSize            String              @default("Keep Original")
+  sideColor           String              @default("Keep Original")
+  metalAlloy          String              @default("Keep Original")
+  customNote          String?
+
+  estimatedMainCarats Float?
+  estimatedGold14kG   Float?
+  estimatedGold18kG   Float?
+
+  quotePriceCents     BigInt?
+  estimatedLeadDays   Int?
+  shopkeeperNotes     String?
+  submittedAt         DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([customerUserId, createdAt])
+  @@index([shopkeeperOrgId, status])
+}
