@@ -205,6 +205,16 @@ export default function DiamondCanvas({
       envTarget = pmrem.fromEquirectangular(envTexture);
       scene.environment = envTarget.texture;
       pmrem.dispose();
+
+      // Bind loaded HDR texture to any stone/shard materials created before HDR finished downloading
+      if (solidMaterial) {
+        solidMaterial.uniforms.uEnvironment.value = envTexture;
+        solidMaterial.needsUpdate = true;
+      }
+      for (const s of shards) {
+        s.material.uniforms.uEnvironment.value = envTexture;
+        s.material.needsUpdate = true;
+      }
     });
 
     // State flags for dirty-checked updates
