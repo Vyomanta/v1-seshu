@@ -16,6 +16,14 @@
 import { NodeIO } from '@gltf-transform/core';
 import JSZip from 'jszip';
 import rhino3dm from 'rhino3dm';
+
+let cachedRhinoPromise: ReturnType<typeof rhino3dm> | null = null;
+function getRhinoModule(): ReturnType<typeof rhino3dm> {
+  if (!cachedRhinoPromise) {
+    cachedRhinoPromise = rhino3dm();
+  }
+  return cachedRhinoPromise;
+}
 import {
   estimateMainDiamondCarat,
   estimateMetalWeightsGrams,
@@ -158,7 +166,7 @@ export async function buildShopkeeperCadZip(
   // 2. Build Native Rhino / MatrixGold `.3dm` file via `rhino3dm`
   let rhino3dmBuffer: Buffer | null = null;
   try {
-    const rhino = await rhino3dm();
+    const rhino = await getRhinoModule();
     const doc = new rhino.File3dm();
     doc.settings.modelUnitSystem = rhino.UnitSystem.Millimeters;
     doc.settings.modelAbsoluteTolerance = 0.001;

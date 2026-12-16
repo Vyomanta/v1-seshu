@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sharp from 'sharp';
 import { requireAuth, requireRole } from '@/lib/server/auth';
+import { prisma } from '@/lib/server/db';
 import { enforceRateLimit, getRequestMeta, withRouteHandler } from '@/lib/server/http';
 import { Errors } from '@/lib/server/errors';
 import { createMeshyTask, isMeshyConfigured } from '@/lib/bespoke/meshy';
@@ -29,6 +30,15 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
   const ctx = await requireAuth(req);
   requireRole(ctx, ['CUSTOMER']);
   enforceRateLimit(`bespoke-3d:${ctx.userId}`, 10, 60 * 60 * 1000);
+
+  // Persistent PostgreSQL rate limit across Vercel Serverless cold starts (max 10 paid 3D generations / hour)
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  const recentCount = await prisma.bespokeDesign.count({
+    where: { customerUserId: ctx.userId, createdAt: { gte: oneHourAgo } },
+  });
+  if (recentCount >= 10) {
+    throw Errors.rateLimited('Hourly 3D generation limit reached (10 per hour). Please try again shortly.');
+  }
 
   if (!isMeshyConfigured()) {
     throw Errors.badRequest('3D generation engine (MESHY_API_KEY) is not configured on the server.');

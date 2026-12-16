@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { DiamondShape } from '@/types/marketplace';
 import { ShopkeeperTabType } from '@/types/shopkeeper-dashboard';
 import { apiRequest, ApiClientError } from '@/lib/client/api';
@@ -13,7 +14,11 @@ import ShopkeeperNav from '@/components/dashboard/shopkeeper/ShopkeeperNav';
 import ShopkeeperOverviewTab from '@/components/dashboard/shopkeeper/ShopkeeperOverviewTab';
 import RoleChatInbox from '@/components/dashboard/shared/RoleChatInbox';
 import NotificationsTab from '@/components/dashboard/customer/NotificationsTab';
-import ShopkeeperBespokeTab from '@/components/dashboard/shopkeeper/ShopkeeperBespokeTab';
+
+const ShopkeeperBespokeTab = dynamic(
+  () => import('@/components/dashboard/shopkeeper/ShopkeeperBespokeTab'),
+  { ssr: false }
+);
 
 interface ShopkeeperOverviewData {
   kpis: {

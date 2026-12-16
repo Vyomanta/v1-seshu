@@ -15,7 +15,6 @@ import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader.js';
 import { FlareShader, stoneVertex, stoneFragment } from '@/lib/three/shaders';
 import { hullPlanes } from '@/lib/three/hullPlanes';
 import { getHullVerticesAndEdges, sliceConvex, createShardBufferGeometry } from '@/lib/three/sliceConvex';
-import { base64ToArrayBuffer, MATH_DIAMOND_BASE64, CHURCH_HDR_BASE64 } from '@/lib/three/assets';
 
 interface DiamondCanvasProps {
   activeAuthMode: 'signup' | 'login' | null;
@@ -63,7 +62,7 @@ export default function DiamondCanvas({
     scene.background = new THREE.Color(0x06080c);
 
     const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.05, 50);
-    camera.position.set(0, 0, 4.4);
+    camera.position.set(0, 0, isMobile ? 6.2 : 4.4);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: false,
@@ -189,18 +188,14 @@ export default function DiamondCanvas({
     const fxaa = new ShaderPass(FXAAShader);
     composer.addPass(fxaa);
 
-    // 6. Parse Afrikaans Church HDR Environment Texture
-    const hdrBuffer = base64ToArrayBuffer(CHURCH_HDR_BASE64);
+    // 6. Load Afrikaans Church HDR Environment Texture asynchronously (avoids 563KB Base64 JS parse!)
     const rgbeLoader = new RGBELoader();
-    const hdrData = rgbeLoader.parse(hdrBuffer);
-    if (hdrData) {
-      envTexture = new THREE.DataTexture(
-        hdrData.data,
-        hdrData.width,
-        hdrData.height,
-        THREE.RGBAFormat,
-        hdrData.type
-      );
+    rgbeLoader.load('/textures/church.hdr', (loadedHdr) => {
+      if (disposed) {
+        loadedHdr.dispose();
+        return;
+      }
+      envTexture = loadedHdr;
       envTexture.mapping = THREE.EquirectangularReflectionMapping;
       envTexture.minFilter = THREE.LinearFilter;
       envTexture.magFilter = THREE.LinearFilter;
@@ -210,7 +205,7 @@ export default function DiamondCanvas({
       envTarget = pmrem.fromEquirectangular(envTexture);
       scene.environment = envTarget.texture;
       pmrem.dispose();
-    }
+    });
 
     // State flags for dirty-checked updates
     let lastVisualPhase: VisualPhase | null = null;
@@ -219,10 +214,9 @@ export default function DiamondCanvas({
     let solidColorDirty = true;
     let shardsColorDirty = true;
 
-    // Parse Math Diamond Geometry
-    const mathDiamondBuffer = base64ToArrayBuffer(MATH_DIAMOND_BASE64);
+    // Load Math Diamond Geometry asynchronously from public/models/math-diamond.glb
     const gltfLoader = new GLTFLoader();
-    gltfLoader.parse(mathDiamondBuffer, '', (gltf) => {
+    gltfLoader.load('/models/math-diamond.glb', (gltf) => {
       if (disposed) return;
 
       const loadedMesh = gltf.scene.children[0] as THREE.Mesh;
@@ -456,10 +450,10 @@ export default function DiamondCanvas({
         Math.abs(dragDiff) < 0.0005 ? dragTarget : currentDragDim + dragDiff * damp(9.0);
 
       if (mode === 'signup') {
-        targetDiamondX = isMobile ? 0 : -1.28;
+        targetDiamondX = isMobile ? 0 : -1.02;
         targetDiamondColor.copy(COLOR_GOLD);
       } else if (mode === 'login') {
-        targetDiamondX = isMobile ? 0 : 1.28;
+        targetDiamondX = isMobile ? 0 : 1.02;
         targetDiamondColor.copy(COLOR_BLUE);
       } else {
         targetDiamondX = 0.0;

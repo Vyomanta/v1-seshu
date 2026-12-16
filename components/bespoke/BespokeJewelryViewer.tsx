@@ -113,8 +113,9 @@ export default function BespokeJewelryViewer({
     const width = Math.max(el.clientWidth, 280);
     const height = Math.max(el.clientHeight, 300);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const isMobileViewport = window.innerWidth <= 768;
+    const renderer = new THREE.WebGLRenderer({ antialias: !isMobileViewport, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobileViewport ? 1.25 : 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -149,11 +150,11 @@ export default function BespokeJewelryViewer({
     let composer: EffectComposer | null = null;
     let renderTarget: THREE.WebGLRenderTarget | null = null;
     try {
-      const pixelRatio = Math.min(window.devicePixelRatio, 2);
+      const pixelRatio = Math.min(window.devicePixelRatio, isMobileViewport ? 1.25 : 2);
       renderTarget = new THREE.WebGLRenderTarget(
         Math.max(1, Math.floor(width * pixelRatio)),
         Math.max(1, Math.floor(height * pixelRatio)),
-        { type: THREE.HalfFloatType, samples: renderer.capabilities.isWebGL2 ? 4 : 0 },
+        { type: THREE.HalfFloatType, samples: !isMobileViewport && renderer.capabilities.isWebGL2 ? 4 : 0 },
       );
       composer = new EffectComposer(renderer, renderTarget);
       composer.setPixelRatio(pixelRatio);
@@ -299,13 +300,25 @@ export default function BespokeJewelryViewer({
     );
 
     let raf = 0;
+    let isTabHidden = document.hidden;
     const tick = () => {
+      if (!alive || isTabHidden) return;
       raf = requestAnimationFrame(tick);
       controls.update();
       if (composer) composer.render();
       else renderer.render(scene, camera);
     };
-    tick();
+    const onVisibility = () => {
+      isTabHidden = document.hidden;
+      if (!isTabHidden && alive) {
+        cancelAnimationFrame(raf);
+        tick();
+      } else {
+        cancelAnimationFrame(raf);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    if (!isTabHidden) tick();
 
     const onResize = () => {
       if (!el) return;
@@ -321,6 +334,7 @@ export default function BespokeJewelryViewer({
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
       controls.dispose();
       contactShadow?.dispose();

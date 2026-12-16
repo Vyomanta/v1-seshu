@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { CustomerTabType } from '@/types/customer-dashboard';
 import { apiRequest } from '@/lib/client/api';
 import CustomerSidebar from '@/components/dashboard/customer/CustomerSidebar';
@@ -17,7 +18,11 @@ import EarningsTab from '@/components/dashboard/customer/EarningsTab';
 import OrdersTab from '@/components/dashboard/customer/OrdersTab';
 import NotificationsTab from '@/components/dashboard/customer/NotificationsTab';
 import ShopkeepersTab from '@/components/dashboard/customer/ShopkeepersTab';
-import BespokeAtelierTab from '@/components/dashboard/customer/BespokeAtelierTab';
+
+const BespokeAtelierTab = dynamic(
+  () => import('@/components/dashboard/customer/BespokeAtelierTab'),
+  { ssr: false }
+);
 
 interface CustomerOverviewPayload {
   kpis: {
