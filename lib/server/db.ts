@@ -4,9 +4,16 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+const resolvedDbUrl =
+  process.env.DB_POSTGRES_URL ||
+  process.env.DB_DATABASE_URL ||
+  process.env.POSTGRES_URL ||
+  process.env.DATABASE_URL;
+
 export const prisma: PrismaClient =
   globalForPrisma.prisma ??
   new PrismaClient({
+    ...(resolvedDbUrl ? { datasourceUrl: resolvedDbUrl } : {}),
     log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   });
 
