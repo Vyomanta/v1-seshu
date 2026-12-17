@@ -113,6 +113,10 @@ export default function BespokeAtelierTab({
   const [ringSize, setRingSize] = useState<string>('US 7 (17.3 mm)');
   const [customNote, setCustomNote] = useState<string>('');
 
+  // 2D Engine: Instant Gemini Cloud (no GPU/OOM!) OR Colab GPU (FLUX)
+  const [engine2D, setEngine2D] = useState<'gemini' | 'flux'>('gemini');
+  const [geminiApiKey, setGeminiApiKey] = useState<string>('');
+
   // Dynamic Colab FLUX URL connection (no Vercel redeploy needed!)
   const [colabUrl, setColabUrl] = useState<string>('');
   const [colabStatus, setColabStatus] = useState<'idle' | 'checking' | 'connected' | 'error'>('idle');
@@ -123,6 +127,10 @@ export default function BespokeAtelierTab({
     try {
       const saved = window.localStorage.getItem('lumiere_colab_flux_url');
       if (saved) setColabUrl(saved);
+      const savedKey = window.localStorage.getItem('lumiere_gemini_api_key');
+      if (savedKey) setGeminiApiKey(savedKey);
+      const savedEngine = window.localStorage.getItem('lumiere_2d_engine');
+      if (savedEngine === 'flux' || savedEngine === 'gemini') setEngine2D(savedEngine);
     } catch {
       // Ignore storage access errors
     }
@@ -264,7 +272,11 @@ export default function BespokeAtelierTab({
       form.append('sideColor', sideColor);
       form.append('metal', metal);
       form.append('customNote', customNote);
-      if (colabUrl.trim()) {
+      form.append('engine', engine2D);
+      if (engine2D === 'gemini' && geminiApiKey.trim()) {
+        form.append('geminiApiKey', geminiApiKey.trim());
+      }
+      if (engine2D === 'flux' && colabUrl.trim()) {
         form.append('fluxUrl', colabUrl.trim());
       }
 
@@ -500,9 +512,8 @@ export default function BespokeAtelierTab({
                 <span className="bespoke-step-num">2</span>
                 Customize Design
               </span>
-              {colabStatus === 'connected' && (
+              {engine2D === 'gemini' ? (
                 <span
-                  title={colabModel}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -517,42 +528,123 @@ export default function BespokeAtelierTab({
                   }}
                 >
                   <CheckCircle2 size={13} color="#059669" />
-                  Connected
+                  Gemini Cloud
                 </span>
+              ) : (
+                colabStatus === 'connected' && (
+                  <span
+                    title={colabModel}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: '#065F46',
+                      background: '#ECFDF5',
+                      border: '1px solid #A7F3D0',
+                      padding: '3px 9px',
+                      borderRadius: 999,
+                    }}
+                  >
+                    <CheckCircle2 size={13} color="#059669" />
+                    Connected
+                  </span>
+                )
               )}
             </div>
 
             <div className="bespoke-section-group">
-              <span className="bespoke-section-label">2D Studio GPU Link (Colab)</span>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                <input
-                  type="url"
-                  className="bespoke-input"
-                  placeholder="https://xxxx.trycloudflare.com"
-                  value={colabUrl}
-                  onChange={e => {
-                    setColabUrl(e.target.value);
-                    if (colabStatus !== 'idle') setColabStatus('idle');
-                    setColabErr(null);
-                  }}
-                />
+              <span className="bespoke-section-label">2D Studio Engine</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 8 }}>
                 <button
                   type="button"
-                  className="bespoke-btn-secondary"
-                  disabled={!colabUrl.trim() || colabStatus === 'checking'}
-                  onClick={() => void handleConnectColab()}
-                  style={{ flexShrink: 0 }}
+                  onClick={() => {
+                    setEngine2D('gemini');
+                    try { window.localStorage.setItem('lumiere_2d_engine', 'gemini'); } catch {}
+                  }}
+                  style={{
+                    padding: '7px 10px',
+                    borderRadius: 8,
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    border: engine2D === 'gemini' ? '1.5px solid #0B1B17' : '1px solid #DDD5C7',
+                    background: engine2D === 'gemini' ? '#0B1B17' : '#FAF8F5',
+                    color: engine2D === 'gemini' ? '#FAF8F5' : '#4A5650',
+                  }}
                 >
-                  {colabStatus === 'checking' ? (
-                    <Loader2 size={13} className="bespoke-spin" />
-                  ) : colabStatus === 'connected' ? (
-                    <CheckCircle2 size={13} color="#059669" />
-                  ) : (
-                    <Link2 size={13} />
-                  )}
-                  {colabStatus === 'checking' ? 'Checking…' : colabStatus === 'connected' ? 'Verified' : 'Connect'}
+                  ✦ Gemini Cloud (Instant)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEngine2D('flux');
+                    try { window.localStorage.setItem('lumiere_2d_engine', 'flux'); } catch {}
+                  }}
+                  style={{
+                    padding: '7px 10px',
+                    borderRadius: 8,
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    border: engine2D === 'flux' ? '1.5px solid #0B1B17' : '1px solid #DDD5C7',
+                    background: engine2D === 'flux' ? '#0B1B17' : '#FAF8F5',
+                    color: engine2D === 'flux' ? '#FAF8F5' : '#4A5650',
+                  }}
+                >
+                  Colab GPU (FLUX)
                 </button>
               </div>
+
+              {engine2D === 'gemini' ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <input
+                    type="password"
+                    className="bespoke-input"
+                    placeholder="Gemini API Key (AIza...) — optional if set in Vercel"
+                    value={geminiApiKey}
+                    onChange={e => {
+                      const val = e.target.value;
+                      setGeminiApiKey(val);
+                      try { window.localStorage.setItem('lumiere_gemini_api_key', val); } catch {}
+                    }}
+                  />
+                  <span style={{ fontSize: 10.5, color: '#6B726E' }}>
+                    Fast cloud 2D editing &amp; Prompt-Only generation (Nano Banana 2.1 · Zero GPU OOM)
+                  </span>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <input
+                    type="url"
+                    className="bespoke-input"
+                    placeholder="https://xxxx.trycloudflare.com"
+                    value={colabUrl}
+                    onChange={e => {
+                      setColabUrl(e.target.value);
+                      if (colabStatus !== 'idle') setColabStatus('idle');
+                      setColabErr(null);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="bespoke-btn-secondary"
+                    disabled={!colabUrl.trim() || colabStatus === 'checking'}
+                    onClick={() => void handleConnectColab()}
+                    style={{ flexShrink: 0 }}
+                  >
+                    {colabStatus === 'checking' ? (
+                      <Loader2 size={13} className="bespoke-spin" />
+                    ) : colabStatus === 'connected' ? (
+                      <CheckCircle2 size={13} color="#059669" />
+                    ) : (
+                      <Link2 size={13} />
+                    )}
+                    {colabStatus === 'checking' ? 'Checking…' : colabStatus === 'connected' ? 'Verified' : 'Connect'}
+                  </button>
+                </div>
+              )}
               {colabErr && <span style={{ fontSize: 11, color: '#991B1B' }}>{colabErr}</span>}
             </div>
 

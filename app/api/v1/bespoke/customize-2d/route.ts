@@ -140,23 +140,149 @@ function buildTextToJewelryPrompt(params: {
   );
 }
 
+type GeminiInteractionOutput = {
+  type?: string;
+  mime_type?: string;
+  mimeType?: string;
+  data?: string;
+};
+
+type GeminiInteractionResponse = {
+  output_image?: { data?: string; mime_type?: string; mimeType?: string };
+  outputs?: GeminiInteractionOutput[];
+  steps?: Array<{ outputs?: GeminiInteractionOutput[]; content?: GeminiInteractionOutput[] }>;
+  error?: { message?: string };
+};
+
+function extractGeminiImageDataUrl(payload: GeminiInteractionResponse): string | null {
+  if (payload.output_image?.data) {
+    const mime = payload.output_image.mime_type || payload.output_image.mimeType || 'image/png';
+    return `data:${mime};base64,${payload.output_image.data}`;
+  }
+  const buckets: GeminiInteractionOutput[] = [];
+  if (Array.isArray(payload.outputs)) buckets.push(...payload.outputs);
+  if (Array.isArray(payload.steps)) {
+    for (const s of payload.steps) {
+      if (Array.isArray(s.outputs)) buckets.push(...s.outputs);
+      if (Array.isArray(s.content)) buckets.push(...s.content);
+    }
+  }
+  for (let i = buckets.length - 1; i >= 0; i--) {
+    const item = buckets[i];
+    if (item?.type === 'image' && item.data) {
+      const mime = item.mime_type || item.mimeType || 'image/png';
+      return `data:${mime};base64,${item.data}`;
+    }
+  }
+  return null;
+}
+
+async function generateWithGeminiImage(params: {
+  apiKey: string;
+  prompt: string;
+  cleanPng: Buffer | null;
+}): Promise<string> {
+  const models = ['gemini-nano-banana-2.1', 'gemini-3.1-flash-lite-image'];
+  const input = params.cleanPng
+    ? [
+        {
+          type: 'image',
+          mime_type: 'image/png',
+          data: params.cleanPng.toString('base64'),
+        },
+        {
+          type: 'text',
+          text: params.prompt,
+        },
+      ]
+    : params.prompt;
+
+  let lastErr = 'Gemini image generation failed.';
+  for (const model of models) {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': params.apiKey,
+      },
+      body: JSON.stringify({
+        model,
+        input,
+        store: false,
+        response_modalities: ['image'],
+        response_format: {
+          type: 'image',
+          aspect_ratio: '1:1',
+        },
+      }),
+      signal: AbortSignal.timeout(95_000),
+    });
+
+    const text = await res.text().catch(() => '');
+    let parsed: GeminiInteractionResponse = {};
+    try {
+      parsed = JSON.parse(text) as GeminiInteractionResponse;
+    } catch {
+      // Non-JSON error
+    }
+
+    if (res.ok) {
+      const dataUrl = extractGeminiImageDataUrl(parsed);
+      if (dataUrl) return dataUrl;
+      lastErr = `Gemini (${model}) returned no image output.`;
+      continue;
+    }
+
+    lastErr = parsed.error?.message
+      ? `Gemini (${model}): ${parsed.error.message}`
+      : `Gemini (${model}) returned ${res.status}: ${text.slice(0, 180)}`;
+
+    // Don't retry on auth/invalid key errors
+    if (res.status === 401 || res.status === 403) {
+      throw Errors.badRequest(lastErr);
+    }
+  }
+
+  throw Errors.badRequest(lastErr);
+}
+
 export const POST = withRouteHandler(async (req: NextRequest) => {
   const ctx = await requireAuth(req);
   requireRole(ctx, ['CUSTOMER']);
   enforceRateLimit(`bespoke-2d:${ctx.userId}`, 25, 10 * 60 * 1000);
 
   const form = await req.formData();
+  const requestedEngine = String(form.get('engine') ?? '').trim().toLowerCase();
+  const customGeminiKey = String(form.get('geminiApiKey') ?? '').trim();
+  const envGeminiKey = process.env.GEMINI_API_KEY?.trim() || '';
+  const geminiApiKey = customGeminiKey || envGeminiKey;
 
   const customFluxRaw = String(form.get('fluxUrl') ?? '').trim();
   const customFluxUrl = customFluxRaw ? validateFluxTunnelUrl(customFluxRaw) : null;
-  if (customFluxRaw && !customFluxUrl) {
+  if (requestedEngine !== 'gemini' && customFluxRaw && !customFluxUrl) {
     throw Errors.validation('Invalid Colab URL. Use an HTTPS *.trycloudflare.com link.');
   }
-
   const envFluxUrl = process.env.FLUX_KONTEXT_URL?.trim().replace(/\/+$/, '') || null;
   const fluxUrl = customFluxUrl || envFluxUrl;
-  if (!fluxUrl) {
-    throw Errors.badRequest('Enter your active Colab FLUX URL and click Connect before previewing in 2D.');
+
+  const engine: 'gemini' | 'flux' =
+    requestedEngine === 'gemini'
+      ? 'gemini'
+      : requestedEngine === 'flux'
+        ? 'flux'
+        : geminiApiKey
+          ? 'gemini'
+          : 'flux';
+
+  if (engine === 'gemini' && !geminiApiKey) {
+    throw Errors.badRequest(
+      'Enter your Gemini API Key (or set GEMINI_API_KEY in Vercel) to use Gemini Cloud 2D.'
+    );
+  }
+  if (engine === 'flux' && !fluxUrl) {
+    throw Errors.badRequest(
+      'Enter your active Colab FLUX URL and click Connect — or switch to Gemini Cloud 2D.'
+    );
   }
 
   const rawFile = form.get('image');
@@ -203,14 +329,25 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
     ? buildJewelryKontextPrompt(promptParams)
     : buildTextToJewelryPrompt(promptParams);
 
+  const cleanPng = hasImage
+    ? await sharp(Buffer.from(await rawFile.arrayBuffer()), { limitInputPixels: 25_000_000 })
+        .rotate()
+        .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
+        .png()
+        .toBuffer()
+    : null;
+
+  if (engine === 'gemini') {
+    const imageDataUrl = await generateWithGeminiImage({
+      apiKey: geminiApiKey,
+      prompt,
+      cleanPng,
+    });
+    return NextResponse.json({ data: { imageDataUrl, promptUsed: prompt, engine: 'gemini' } });
+  }
+
   const outForm = new FormData();
-  if (hasImage) {
-    const rawBytes = Buffer.from(await rawFile.arrayBuffer());
-    const cleanPng = await sharp(rawBytes, { limitInputPixels: 25_000_000 })
-      .rotate()
-      .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
-      .png()
-      .toBuffer();
+  if (cleanPng) {
     outForm.append('image', new Blob([new Uint8Array(cleanPng)], { type: 'image/png' }), 'input.png');
     outForm.append('mode', 'img2img');
     outForm.append('steps', '14');
@@ -222,7 +359,7 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
   }
   outForm.append('prompt', prompt);
 
-  const res = await fetch(`${fluxUrl}/customize-2d`, {
+  const res = await fetch(`${fluxUrl!}/customize-2d`, {
     method: 'POST',
     body: outForm,
     signal: AbortSignal.timeout(115_000),

@@ -89,32 +89,30 @@ export async function validateJewelryCustomNote(rawNote: string): Promise<Guardr
     if (geminiKey) {
       try {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          `https://generativelanguage.googleapis.com/v1/interactions`,
           {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': geminiKey,
+            },
             body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    {
-                      text:
-                        `You are a strict jewelry-only content gatekeeper. Return ONLY JSON {"allowed": true/false}. ` +
-                        `Allow ONLY fine jewelry edits (rings, earrings, necklaces, bracelets, stones, prongs, gold/platinum). ` +
-                        `Block everything else (people, animals, cars, objects, text, NSFW). User input: "${note}"`,
-                    },
-                  ],
-                },
-              ],
+              model: 'gemini-4-hydrogen',
+              store: false,
+              input:
+                `You are a strict jewelry-only content gatekeeper. Return ONLY JSON {"allowed": true/false}. ` +
+                `Allow ONLY fine jewelry edits (rings, earrings, necklaces, bracelets, stones, prongs, gold/platinum). ` +
+                `Block everything else (people, animals, cars, objects, text, NSFW). User input: "${note}"`,
             }),
             signal: AbortSignal.timeout(5000),
           },
         );
         if (res.ok) {
           const data = (await res.json()) as {
-            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+            output_text?: string;
+            outputs?: Array<{ text?: string }>;
           };
-          const txt = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+          const txt = data.output_text ?? data.outputs?.map(o => o.text ?? '').join(' ') ?? '';
           if (/"allowed"\s*:\s*true/i.test(txt)) {
             return { allowed: true, sanitizedNote: note };
           }
