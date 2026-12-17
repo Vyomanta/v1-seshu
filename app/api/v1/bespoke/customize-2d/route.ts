@@ -42,10 +42,10 @@ function buildJewelryKontextPrompt(params: {
   if (mainParts.length > 0) {
     const sizeGuard =
       params.mainSize === 'Keep Original'
-        ? 'keeping the exact same overall stone size and proportion as the original photo'
-        : 'adapting its center prongs and basket cleanly to fit the new size and shape';
+        ? 'keeping the exact same stone size and proportion as the original photo'
+        : 'scaled to the requested size while nestled cleanly inside the existing setting';
     edits.push(
-      `Change the main center gemstone to a sparkling faceted ${mainParts.join(' ')} gemstone, ${sizeGuard}`,
+      `Replace ONLY the center gemstone with a sparkling faceted ${mainParts.join(' ')} gemstone, ${sizeGuard}`,
     );
   }
 
@@ -61,12 +61,12 @@ function buildJewelryKontextPrompt(params: {
   }
   if (sideParts.length > 0) {
     edits.push(
-      `Change all the side pave and halo accent gemstones to neatly set ${sideParts.join(' ')} stones with crisp matching micro-prongs`,
+      `Replace ONLY the existing side accent gemstones with neatly set ${sideParts.join(' ')} stones`,
     );
   }
 
   if (params.metal && params.metal !== 'Keep Original') {
-    edits.push(`Change all precious metal surfaces, band, and prongs to mirror-polished ${params.metal}`);
+    edits.push(`Change ONLY the precious metal color and finish to mirror-polished ${params.metal}`);
   }
 
   if (params.customNote.trim()) {
@@ -79,8 +79,7 @@ function buildJewelryKontextPrompt(params: {
 
   return (
     `${edits.join('. ')}. ` +
-    `Keep the exact same camera angle, ring orientation, and overall jewelry silhouette. ` +
-    `Render as ultra-sharp luxury macro jewelry photography isolated on a clean pure white background with crisp reflections.`
+    `Strictly preserve EVERY original sculptural detail of the jewelry piece — including all surrounding petals, floral shapes, carvings, band geometry, setting architecture, camera angle, lighting, and background — completely unchanged.`
   );
 }
 
