@@ -4,6 +4,7 @@ import { requireAuth, requireRole } from '@/lib/server/auth';
 import { enforceRateLimit, withRouteHandler } from '@/lib/server/http';
 import { Errors } from '@/lib/server/errors';
 import { validateJewelryCustomNote } from '@/lib/bespoke/jewelry-guardrail';
+import { validateFluxTunnelUrl } from '@/lib/bespoke/flux-url';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -88,12 +89,20 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
   requireRole(ctx, ['CUSTOMER']);
   enforceRateLimit(`bespoke-2d:${ctx.userId}`, 25, 10 * 60 * 1000);
 
-  const fluxUrl = process.env.FLUX_KONTEXT_URL?.trim().replace(/\/+$/, '');
-  if (!fluxUrl) {
-    throw Errors.badRequest('2D customization engine (FLUX_KONTEXT_URL) is not configured.');
+  const form = await req.formData();
+
+  const customFluxRaw = String(form.get('fluxUrl') ?? '').trim();
+  const customFluxUrl = customFluxRaw ? validateFluxTunnelUrl(customFluxRaw) : null;
+  if (customFluxRaw && !customFluxUrl) {
+    throw Errors.validation('Invalid Colab URL. Use an HTTPS *.trycloudflare.com link.');
   }
 
-  const form = await req.formData();
+  const envFluxUrl = process.env.FLUX_KONTEXT_URL?.trim().replace(/\/+$/, '') || null;
+  const fluxUrl = customFluxUrl || envFluxUrl;
+  if (!fluxUrl) {
+    throw Errors.badRequest('Enter your active Colab FLUX URL and click Connect before previewing in 2D.');
+  }
+
   const file = form.get('image');
   if (!(file instanceof File) || file.size === 0 || file.size > 12 * 1024 * 1024) {
     throw Errors.validation('Upload a valid JPEG, PNG, or WebP jewelry image under 12 MB.');
@@ -137,8 +146,12 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
+    const isHtmlGateway = /<!doctype html|<html/i.test(errText);
+    const cleanMsg = isHtmlGateway
+      ? '2D GPU tunnel is offline or expired (502). Paste a fresh Colab link above and click Connect.'
+      : `2D editor returned ${res.status}: ${errText.slice(0, 180)}`;
     return NextResponse.json(
-      { error: { code: 'UPSTREAM_2D_ERROR', message: `2D editor returned ${res.status}: ${errText.slice(0, 180)}` } },
+      { error: { code: 'UPSTREAM_2D_ERROR', message: cleanMsg } },
       { status: 502 },
     );
   }

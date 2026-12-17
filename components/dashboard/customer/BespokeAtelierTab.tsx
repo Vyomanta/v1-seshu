@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { History, Loader2, Send, Sparkles, Store, Upload, Wand2 } from 'lucide-react';
+import { CheckCircle2, History, Link2, Loader2, Send, Sparkles, Store, Upload, Wand2 } from 'lucide-react';
 import { apiRequest } from '@/lib/client/api';
 import BespokeJewelryViewer from '@/components/bespoke/BespokeJewelryViewer';
 import {
@@ -113,6 +113,54 @@ export default function BespokeAtelierTab({
   const [ringSize, setRingSize] = useState<string>('US 7 (17.3 mm)');
   const [customNote, setCustomNote] = useState<string>('');
 
+  // Dynamic Colab FLUX URL connection (no Vercel redeploy needed!)
+  const [colabUrl, setColabUrl] = useState<string>('');
+  const [colabStatus, setColabStatus] = useState<'idle' | 'checking' | 'connected' | 'error'>('idle');
+  const [colabModel, setColabModel] = useState<string>('');
+  const [colabErr, setColabErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('lumiere_colab_flux_url');
+      if (saved) setColabUrl(saved);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const handleConnectColab = async () => {
+    const trimmed = colabUrl.trim();
+    if (!trimmed) return;
+    setColabStatus('checking');
+    setColabErr(null);
+    try {
+      const res = await apiRequest<{ connected: boolean; url?: string; model?: string; error?: string }>(
+        '/api/v1/bespoke/flux-health',
+        {
+          method: 'POST',
+          body: { url: trimmed },
+        }
+      );
+      if (res.data.connected) {
+        const cleanUrl = res.data.url ?? trimmed;
+        setColabUrl(cleanUrl);
+        setColabModel(res.data.model ?? 'FLUX.1-Kontext');
+        setColabStatus('connected');
+        try {
+          window.localStorage.setItem('lumiere_colab_flux_url', cleanUrl);
+        } catch {
+          // Ignore
+        }
+      } else {
+        setColabStatus('error');
+        setColabErr(res.data.error || 'Could not reach Colab GPU tunnel.');
+      }
+    } catch (err) {
+      setColabStatus('error');
+      setColabErr((err as Error).message);
+    }
+  };
+
   const [editing2D, setEditing2D] = useState<boolean>(false);
   const [generating3D, setGenerating3D] = useState<boolean>(false);
   const [loadingLabel, setLoadingLabel] = useState<string | null>(null);
@@ -198,6 +246,9 @@ export default function BespokeAtelierTab({
       form.append('sideColor', sideColor);
       form.append('metal', metal);
       form.append('customNote', customNote);
+      if (colabUrl.trim()) {
+        form.append('fluxUrl', colabUrl.trim());
+      }
 
       const res = await fetch('/api/v1/bespoke/customize-2d', { method: 'POST', body: form });
       const payload = (await res.json()) as {
@@ -411,6 +462,60 @@ export default function BespokeAtelierTab({
                 <span className="bespoke-step-num">2</span>
                 Customize Design
               </span>
+              {colabStatus === 'connected' && (
+                <span
+                  title={colabModel}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: '#065F46',
+                    background: '#ECFDF5',
+                    border: '1px solid #A7F3D0',
+                    padding: '3px 9px',
+                    borderRadius: 999,
+                  }}
+                >
+                  <CheckCircle2 size={13} color="#059669" />
+                  Connected
+                </span>
+              )}
+            </div>
+
+            <div className="bespoke-section-group">
+              <span className="bespoke-section-label">2D Studio GPU Link (Colab)</span>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <input
+                  type="url"
+                  className="bespoke-input"
+                  placeholder="https://xxxx.trycloudflare.com"
+                  value={colabUrl}
+                  onChange={e => {
+                    setColabUrl(e.target.value);
+                    if (colabStatus !== 'idle') setColabStatus('idle');
+                    setColabErr(null);
+                  }}
+                />
+                <button
+                  type="button"
+                  className="bespoke-btn-secondary"
+                  disabled={!colabUrl.trim() || colabStatus === 'checking'}
+                  onClick={() => void handleConnectColab()}
+                  style={{ flexShrink: 0 }}
+                >
+                  {colabStatus === 'checking' ? (
+                    <Loader2 size={13} className="bespoke-spin" />
+                  ) : colabStatus === 'connected' ? (
+                    <CheckCircle2 size={13} color="#059669" />
+                  ) : (
+                    <Link2 size={13} />
+                  )}
+                  {colabStatus === 'checking' ? 'Checking…' : colabStatus === 'connected' ? 'Verified' : 'Connect'}
+                </button>
+              </div>
+              {colabErr && <span style={{ fontSize: 11, color: '#991B1B' }}>{colabErr}</span>}
             </div>
 
             <div className="bespoke-section-group">
