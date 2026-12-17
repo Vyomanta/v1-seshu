@@ -13,6 +13,12 @@ import {
   createJewelryStudioEnvironment,
   createStudioContactShadow,
 } from '@/lib/bespoke/jewelry-studio-env';
+import {
+  analyzeGemMeshesToBom,
+  type GemBomHints,
+  type GemMeshInput,
+  type JewelryGemMetalBom,
+} from '@/lib/bespoke/gem-bom';
 
 const ALLOYS: Record<string, string> = {
   'Original PBR': '#e6c16a',
@@ -29,7 +35,9 @@ type BespokeViewerProps = {
   loadingLabel?: string | null;
   progressPct?: number | null;
   ringDiameterMm?: number;
+  bomHints?: GemBomHints;
   onMetalVolumeCm3?: (volCm3: number) => void;
+  onGemBomComputed?: (bom: JewelryGemMetalBom) => void;
   showGlbDownload?: boolean;
   onDownloadCadZip?: () => void;
   downloadingCad?: boolean;
@@ -66,7 +74,9 @@ export default function BespokeJewelryViewer({
   loadingLabel,
   progressPct,
   ringDiameterMm = 17.35,
+  bomHints,
   onMetalVolumeCm3,
+  onGemBomComputed,
   showGlbDownload = true,
   onDownloadCadZip,
   downloadingCad = false,
@@ -257,23 +267,60 @@ export default function BespokeJewelryViewer({
         root.position.sub(center);
         scene.add(root);
 
-        if (onMetalVolumeCm3) {
+        if (onMetalVolumeCm3 || onGemBomComputed) {
           let rawMetalVol = 0;
+          const gemMeshes: GemMeshInput[] = [];
           root.traverse(obj => {
             if (!(obj instanceof THREE.Mesh)) return;
             const m = Array.isArray(obj.material) ? obj.material[0] : obj.material;
             const mName = m?.name ?? '';
-            const isGem =
-              obj.name.startsWith('white_diamonds_') ||
-              obj.name.startsWith('colored_gemstones_') ||
-              mName.startsWith('RealDiamond_') ||
-              mName.startsWith('RealGemstone_');
-            if (!isGem) rawMetalVol += computeGeometryVolume(obj.geometry);
+            const isDiamond =
+              obj.name.startsWith('white_diamonds_') || mName.startsWith('RealDiamond_');
+            const isColored =
+              obj.name.startsWith('colored_gemstones_') || mName.startsWith('RealGemstone_');
+            if (!isDiamond && !isColored) {
+              rawMetalVol += computeGeometryVolume(obj.geometry);
+            } else if (onGemBomComputed) {
+              const posAttr = obj.geometry.attributes.position;
+              if (posAttr && posAttr.array instanceof Float32Array) {
+                const idxArr = obj.geometry.index?.array;
+                const indices =
+                  idxArr instanceof Uint32Array || idxArr instanceof Uint16Array ? idxArr : null;
+                gemMeshes.push({
+                  layer: isDiamond ? 'white_diamond' : 'colored_gem',
+                  positions: posAttr.array,
+                  indices,
+                });
+              }
+            }
           });
           const maxSpan = Math.max(size.x, size.y, size.z, 0.01);
           const mmPerUnit = (ringDiameterMm * 1.28) / maxSpan;
           const volCm3 = (rawMetalVol * Math.pow(mmPerUnit, 3)) / 1000.0;
-          onMetalVolumeCm3(volCm3 > 0.05 ? volCm3 : 0.34);
+          const safeVol = volCm3 > 0.05 ? volCm3 : 0.34;
+          if (onMetalVolumeCm3) onMetalVolumeCm3(safeVol);
+          if (onGemBomComputed) {
+            const bom = analyzeGemMeshesToBom({
+              gemMeshes,
+              mmPerUnit,
+              overallDimensionsMm: {
+                widthMm: Math.round(size.x * mmPerUnit * 100) / 100,
+                heightMm: Math.round(size.y * mmPerUnit * 100) / 100,
+                depthMm: Math.round(size.z * mmPerUnit * 100) / 100,
+              },
+              metalVolumeCm3: safeVol,
+              hints: bomHints ?? {
+                mainShape: 'Keep Original',
+                mainSize: 'Keep Original',
+                mainColor: 'Keep Original',
+                sideShape: 'Keep Original',
+                sideSize: 'Keep Original',
+                sideColor: 'Keep Original',
+                metal: 'Keep Original',
+              },
+            });
+            onGemBomComputed(bom);
+          }
         }
 
         contactShadow = createStudioContactShadow(Math.max(size.x, size.z) * 0.55);

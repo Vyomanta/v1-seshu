@@ -4,6 +4,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CheckCircle2, History, Link2, Loader2, Send, Sparkles, Store, Upload, Wand2 } from 'lucide-react';
 import { apiRequest } from '@/lib/client/api';
 import BespokeJewelryViewer from '@/components/bespoke/BespokeJewelryViewer';
+import GemMetalBomTable from '@/components/bespoke/GemMetalBomTable';
+import {
+  buildPre3DEstimatedBom,
+  type GemBomHints,
+  type JewelryGemMetalBom,
+} from '@/lib/bespoke/gem-bom';
 import {
   RING_SIZE_DIAMETER_MM,
   STONE_SIZE_MM,
@@ -178,6 +184,7 @@ export default function BespokeAtelierTab({
   const [activeDesign, setActiveDesign] = useState<SavedBespokeDesign | null>(null);
   const [glbUrl, setGlbUrl] = useState<string | null>(null);
   const [metalVolCm3, setMetalVolCm3] = useState<number>(0.34);
+  const [measuredBom, setMeasuredBom] = useState<JewelryGemMetalBom | null>(null);
 
   const [boutiques, setBoutiques] = useState<BoutiqueOption[]>([]);
   const [selectedBoutiqueId, setSelectedBoutiqueId] = useState<string>('');
@@ -188,11 +195,27 @@ export default function BespokeAtelierTab({
 
   const activePreviewUrl = versions[selectedVersionIdx]?.dataUrl ?? null;
 
-  const caratEstimate = useMemo(
-    () => estimateMainDiamondCarat(mainShape, mainSize),
-    [mainShape, mainSize],
+  const bomHints = useMemo<GemBomHints>(
+    () => ({
+      mainShape,
+      mainSize,
+      mainColor,
+      sideShape,
+      sideSize,
+      sideColor,
+      metal,
+    }),
+    [mainShape, mainSize, mainColor, sideShape, sideSize, sideColor, metal],
   );
-  const goldWeights = useMemo(() => estimateMetalWeightsGrams(metalVolCm3), [metalVolCm3]);
+
+  const displayedBom = useMemo<JewelryGemMetalBom>(() => {
+    if (measuredBom && glbUrl) return measuredBom;
+    return buildPre3DEstimatedBom(bomHints, metalVolCm3);
+  }, [measuredBom, glbUrl, bomHints, metalVolCm3]);
+
+  // Keep reference to estimators for saved-design metadata compatibility
+  void estimateMainDiamondCarat;
+  void estimateMetalWeightsGrams;
 
   const loadAtelierData = useCallback(async () => {
     try {
@@ -751,16 +774,7 @@ export default function BespokeAtelierTab({
               </button>
             </div>
 
-            <div className="bespoke-estimates">
-              <div className="bespoke-est-item">
-                <span className="bespoke-est-label">Est. Main Diamond</span>
-                <span className="bespoke-est-val">{caratEstimate.carats} ct ({caratEstimate.dimensionsMm})</span>
-              </div>
-              <div className="bespoke-est-item">
-                <span className="bespoke-est-label">Est. Gold Weight</span>
-                <span className="bespoke-est-val">14K {goldWeights.g14k}g · 18K {goldWeights.g18k}g</span>
-              </div>
-            </div>
+            <GemMetalBomTable bom={displayedBom} compact />
           </div>
 
           {activeDesign && (
@@ -874,7 +888,9 @@ export default function BespokeAtelierTab({
           loadingLabel={loadingLabel}
           progressPct={progressPct}
           ringDiameterMm={RING_SIZE_DIAMETER_MM[ringSize] ?? 17.35}
+          bomHints={bomHints}
           onMetalVolumeCm3={setMetalVolCm3}
+          onGemBomComputed={setMeasuredBom}
           showGlbDownload={true}
         />
       </div>

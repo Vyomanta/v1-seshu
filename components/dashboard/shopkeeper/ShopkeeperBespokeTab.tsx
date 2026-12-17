@@ -4,6 +4,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { MessageSquare, Package, RefreshCw, Send } from 'lucide-react';
 import { apiRequest } from '@/lib/client/api';
 import BespokeJewelryViewer from '@/components/bespoke/BespokeJewelryViewer';
+import GemMetalBomTable from '@/components/bespoke/GemMetalBomTable';
+import {
+  buildPre3DEstimatedBom,
+  type GemBomHints,
+  type JewelryGemMetalBom,
+} from '@/lib/bespoke/gem-bom';
 import '@/components/bespoke/bespoke-atelier.css';
 
 interface BespokeRequestRow {
@@ -45,6 +51,7 @@ export default function ShopkeeperBespokeTab({
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [downloadingCad, setDownloadingCad] = useState<boolean>(false);
+  const [measuredBom, setMeasuredBom] = useState<JewelryGemMetalBom | null>(null);
 
   const [statusVal, setStatusVal] = useState<string>('QUOTED');
   const [quoteUsd, setQuoteUsd] = useState<string>('');
@@ -80,6 +87,7 @@ export default function ShopkeeperBespokeTab({
     setLeadDays(active.estimatedLeadDays ? String(active.estimatedLeadDays) : '10');
     setNotes(active.shopkeeperNotes ?? '');
     setFeedback(null);
+    setMeasuredBom(null);
   }, [active?.id]);
 
   const handleDownloadCadPack = async () => {
@@ -135,6 +143,30 @@ export default function ShopkeeperBespokeTab({
   };
 
   const glbUrl = active && active.meshyTaskId ? `/api/v1/bespoke/designs/${encodeURIComponent(active.id)}/model` : null;
+
+  const activeBomHints: GemBomHints = active
+    ? {
+        mainShape: active.mainShape,
+        mainSize: active.mainSize,
+        mainColor: active.mainColor,
+        sideShape: active.sideShape,
+        sideSize: active.sideSize,
+        sideColor: active.sideColor,
+        metal: active.metalAlloy,
+      }
+    : {
+        mainShape: 'Keep Original',
+        mainSize: 'Keep Original',
+        mainColor: 'Keep Original',
+        sideShape: 'Keep Original',
+        sideSize: 'Keep Original',
+        sideColor: 'Keep Original',
+        metal: 'Keep Original',
+      };
+
+  const displayedBom: JewelryGemMetalBom | null = active
+    ? measuredBom ?? buildPre3DEstimatedBom(activeBomHints)
+    : null;
 
   return (
     <div className="bespoke-root">
@@ -206,36 +238,7 @@ export default function ShopkeeperBespokeTab({
                   />
                 )}
 
-                <div className="bespoke-estimates">
-                  <div className="bespoke-est-item">
-                    <span className="bespoke-est-label">Ring Size / Bore</span>
-                    <span className="bespoke-est-val">{active.ringSize}</span>
-                  </div>
-                  <div className="bespoke-est-item">
-                    <span className="bespoke-est-label">Metal Alloy</span>
-                    <span className="bespoke-est-val">{active.metalAlloy}</span>
-                  </div>
-                  <div className="bespoke-est-item">
-                    <span className="bespoke-est-label">Center Stone</span>
-                    <span className="bespoke-est-val">{active.mainShape} · {active.mainColor}</span>
-                  </div>
-                  <div className="bespoke-est-item">
-                    <span className="bespoke-est-label">Side Pavé</span>
-                    <span className="bespoke-est-val">{active.sideShape} · {active.sideColor}</span>
-                  </div>
-                  <div className="bespoke-est-item">
-                    <span className="bespoke-est-label">Est. Main Carat</span>
-                    <span className="bespoke-est-val">
-                      {active.estimatedMainCarats ? `${active.estimatedMainCarats} ct` : 'Per reference'}
-                    </span>
-                  </div>
-                  <div className="bespoke-est-item">
-                    <span className="bespoke-est-label">Est. Gold Weight</span>
-                    <span className="bespoke-est-val">
-                      14K {active.estimatedGold14kG ?? '—'}g · 18K {active.estimatedGold18kG ?? '—'}g
-                    </span>
-                  </div>
-                </div>
+                {displayedBom && <GemMetalBomTable bom={displayedBom} compact />}
 
                 {active.customNote && (
                   <p style={{ fontSize: 12, color: '#4B5563', background: '#FAF7F2', padding: '8px 10px', borderRadius: 8 }}>
@@ -250,7 +253,9 @@ export default function ShopkeeperBespokeTab({
                   onClick={handleDownloadCadPack}
                 >
                   <Package size={15} />
-                  {downloadingCad ? 'Building Rhino .3dm CAD Pack…' : 'Download CAD Designer Pack (.ZIP)'}
+                  {downloadingCad
+                    ? 'Building .3dm + .stl CAD Pack…'
+                    : 'Download CAD Pack (.3dm + .stl + BOM .ZIP)'}
                 </button>
               </div>
 
@@ -338,10 +343,12 @@ export default function ShopkeeperBespokeTab({
           title={active ? active.title : 'Bespoke 3D Inspection'}
           referenceCode={active?.referenceCode}
           ringDiameterMm={active?.ringDiameterMm ?? 17.35}
+          bomHints={activeBomHints}
+          onGemBomComputed={setMeasuredBom}
           showGlbDownload={true}
           onDownloadCadZip={active ? handleDownloadCadPack : undefined}
           downloadingCad={downloadingCad}
-          emptyHint="Select an incoming client bespoke request on the left to inspect the 3D model and download the millimeter-calibrated Rhino .3dm CAD Pack."
+          emptyHint="Select an incoming client bespoke request on the left to inspect the 3D model and download the millimeter-calibrated Rhino .3dm + Binary .stl CAD Pack."
         />
       </div>
     </div>
