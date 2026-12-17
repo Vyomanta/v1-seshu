@@ -7,6 +7,7 @@ import {
   createIdempotencyKey,
 } from '@/lib/client/api';
 import SolitaireResaleModal, { ResaleItemTarget } from './SolitaireResaleModal';
+import './shopkeeper-modal-polish.css';
 
 export interface BoutiqueCatalogListing {
   id: string;
@@ -331,30 +332,26 @@ export default function ShopkeeperChatModal({
                   Admin-approved pieces uploaded by this Maison. Select custody mode and acquire directly via escrow.
                 </p>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <select
-                  value={deliveryPref}
-                  onChange={(e) =>
-                    setDeliveryPref(
-                      e.target.value as 'SWISS_FREEPORT_VAULT' | 'ARMORED_COURIER'
-                    )
-                  }
-                  style={{
-                    background: '#16212E',
-                    color: '#F5F7FA',
-                    border: '1px solid rgba(255,255,255,0.2)',
-                    borderRadius: '10px',
-                    padding: '6px 10px',
-                    fontSize: '11.5px',
-                  }}
-                  aria-label="Select delivery preference"
-                >
-                  <option value="SWISS_FREEPORT_VAULT">Swiss Freeport Vault Custody</option>
-                  <option value="ARMORED_COURIER">Ferrari Armored Courier</option>
-                </select>
+              <div className="custody-toggle-row">
+                <div className="custody-segmented" role="group" aria-label="Select custody mode">
+                  <button
+                    type="button"
+                    className={`custody-seg-btn ${deliveryPref === 'SWISS_FREEPORT_VAULT' ? 'active' : ''}`}
+                    onClick={() => setDeliveryPref('SWISS_FREEPORT_VAULT')}
+                  >
+                    Swiss Freeport Vault
+                  </button>
+                  <button
+                    type="button"
+                    className={`custody-seg-btn ${deliveryPref === 'ARMORED_COURIER' ? 'active' : ''}`}
+                    onClick={() => setDeliveryPref('ARMORED_COURIER')}
+                  >
+                    Armored Courier
+                  </button>
+                </div>
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  className="modal-ask-concierge-btn"
                   onClick={() => setActiveTab('chat')}
                 >
                   Ask Concierge →
@@ -542,8 +539,7 @@ export default function ShopkeeperChatModal({
                 <button
                   type="button"
                   onClick={() => void handleEscalateDispute()}
-                  className="btn btn-secondary btn-sm"
-                  style={{ fontSize: '10px', padding: '5px 11px' }}
+                  className="modal-escalate-btn"
                 >
                   ⚑ Escalate Dispute to Admin
                 </button>

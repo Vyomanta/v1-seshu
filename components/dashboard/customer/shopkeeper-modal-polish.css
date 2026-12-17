@@ -1,0 +1,525 @@
+/* ==========================================================================
+   LUMIÈRE SALON MODAL — EDITORIAL LUXURY POLISH
+   Clean obsidian-emerald glass, champagne-gold accents, custom slim scrollbars,
+   segmented custody toggle, and zero horizontal scrollbar clutter.
+   ========================================================================== */
+
+.shopkeeper-modal-overlay {
+  background: rgba(5, 10, 9, 0.78) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  padding: 18px !important;
+}
+
+.shopkeeper-modal-dialog {
+  width: min(920px, 100%) !important;
+  max-height: 86vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background: linear-gradient(180deg, #0E1A17 0%, #091110 100%) !important;
+  border: 1px solid rgba(230, 193, 106, 0.24) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Custom sleek scrollbars — eliminates bright white OS scrollbars */
+.shopkeeper-modal-dialog *,
+.modal-items-container,
+.purchased-items-list,
+.chat-messages-area {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230, 193, 106, 0.28) transparent;
+}
+
+.shopkeeper-modal-dialog *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.shopkeeper-modal-dialog *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.shopkeeper-modal-dialog *::-webkit-scrollbar-thumb {
+  background: rgba(230, 193, 106, 0.26);
+  border-radius: 999px;
+}
+
+.shopkeeper-modal-dialog *::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 193, 106, 0.48);
+}
+
+/* Header */
+.shopkeeper-modal-header {
+  padding: 18px 22px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(11, 27, 23, 0.65) !important;
+  flex-shrink: 0;
+}
+
+.shopkeeper-modal-name {
+  font-size: 18px !important;
+  letter-spacing: 0.04em !important;
+  color: #F7F5F0 !important;
+}
+
+.shopkeeper-modal-subtitle {
+  color: #9FB0AA !important;
+  font-size: 12px !important;
+  margin-top: 3px !important;
+}
+
+.shopkeeper-modal-header .status-chip.vault {
+  background: rgba(52, 211, 153, 0.14) !important;
+  color: #6EE7B7 !important;
+  border: 1px solid rgba(52, 211, 153, 0.32) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.06em !important;
+  padding: 4px 10px !important;
+}
+
+.modal-close-btn {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #CBD5E1 !important;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease !important;
+}
+
+.modal-close-btn:hover {
+  border-color: rgba(230, 193, 106, 0.55) !important;
+  color: #F4D993 !important;
+  background: rgba(230, 193, 106, 0.12) !important;
+}
+
+/* Tabs */
+.modal-tab-switcher {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(8, 15, 14, 0.8) !important;
+  flex-shrink: 0;
+}
+
+.modal-switch-btn {
+  padding: 13px 14px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  color: #96A6A1 !important;
+  border-bottom: 2px solid transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  background: transparent !important;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease !important;
+}
+
+.modal-switch-btn:hover {
+  color: #E8ECEA !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+.modal-switch-btn.active {
+  color: #F4D993 !important;
+  border-bottom-color: #E6C16A !important;
+  background: rgba(230, 193, 106, 0.07) !important;
+}
+
+.modal-switch-btn .pill-counter {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #CBD5D2 !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+
+.modal-switch-btn.active .pill-counter {
+  background: rgba(230, 193, 106, 0.18) !important;
+  color: #F4D993 !important;
+}
+
+.modal-switch-btn .chat-online-badge {
+  background: rgba(52, 211, 153, 0.16) !important;
+  color: #6EE7B7 !important;
+  border: 1px solid rgba(52, 211, 153, 0.3) !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+
+/* Store Collection & Purchased Orders Container */
+.modal-items-container {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 18px 22px 22px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  min-height: 0;
+}
+
+.items-header-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+.items-header-title {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.07em !important;
+  color: #F4D993 !important;
+}
+
+.items-header-sub {
+  font-size: 12px !important;
+  color: #93A39E !important;
+  margin-top: 3px !important;
+}
+
+/* Sleek Segmented Custody Toggle (replaces clumsy native <select>) */
+.custody-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.custody-segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  gap: 3px;
+}
+
+.custody-seg-btn {
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #9FB0AA;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.custody-seg-btn:hover {
+  color: #F4F6FB;
+}
+
+.custody-seg-btn.active {
+  background: linear-gradient(135deg, #E8C772 0%, #C4963D 100%);
+  color: #0B1B17;
+  font-weight: 700;
+}
+
+.modal-ask-concierge-btn {
+  padding: 7px 14px !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(230, 193, 106, 0.36) !important;
+  background: rgba(230, 193, 106, 0.1) !important;
+  color: #F4D993 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.modal-ask-concierge-btn:hover {
+  background: rgba(230, 193, 106, 0.2) !important;
+  border-color: rgba(230, 193, 106, 0.6) !important;
+}
+
+/* Collection / Order Item Cards */
+.purchased-items-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+.purchased-item-card {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 14px !important;
+  padding: 16px 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  transition: border-color 0.16s ease, background 0.16s ease !important;
+}
+
+.purchased-item-card:hover {
+  border-color: rgba(230, 193, 106, 0.34) !important;
+  background: rgba(255, 255, 255, 0.048) !important;
+}
+
+.item-shape-glyph {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 10px !important;
+  background: rgba(230, 193, 106, 0.12) !important;
+  border: 1px solid rgba(230, 193, 106, 0.28) !important;
+  color: #F4D993 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.item-name {
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  color: #F8F6F1 !important;
+  margin-bottom: 6px !important;
+}
+
+.item-spec-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+.item-spec-chips .spec-chip,
+.item-spec-chips .cert-pill {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #D2DCD9 !important;
+  font-size: 11px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+}
+
+.item-purchase-date {
+  font-size: 11.5px !important;
+  color: #889993 !important;
+}
+
+.item-card-right {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+.item-price-val {
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  color: #FFFFFF !important;
+  letter-spacing: -0.01em !important;
+}
+
+.purchased-item-card .status-chip.vault {
+  background: rgba(52, 211, 153, 0.14) !important;
+  color: #6EE7B7 !important;
+  border: 1px solid rgba(52, 211, 153, 0.3) !important;
+  font-size: 10px !important;
+  padding: 3px 9px !important;
+}
+
+.shopkeeper-modal-dialog .btn.btn-primary {
+  background: linear-gradient(135deg, #E8C772 0%, #C4963D 100%) !important;
+  color: #0B1B17 !important;
+  border: none !important;
+  font-weight: 700 !important;
+  padding: 8px 16px !important;
+  border-radius: 9px !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.04em !important;
+  box-shadow: 0 4px 14px rgba(230, 193, 106, 0.22) !important;
+}
+
+.shopkeeper-modal-dialog .btn.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+/* Live Concierge Chat Tab */
+.modal-chat-container {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.chat-meta-bar {
+  padding: 11px 20px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+  flex-shrink: 0;
+}
+
+.chat-concierge-status {
+  font-size: 11.5px !important;
+  color: #A7B6B1 !important;
+}
+
+.modal-escalate-btn {
+  padding: 5px 11px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(248, 113, 113, 0.34) !important;
+  background: rgba(248, 113, 113, 0.1) !important;
+  color: #FCA5A5 !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.modal-escalate-btn:hover {
+  background: rgba(248, 113, 113, 0.2) !important;
+}
+
+/* Quick Prompts: Clean multi-row wrap — ZERO ugly horizontal scrollbar! */
+.chat-quick-prompts {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 7px !important;
+  padding: 11px 20px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  background: rgba(7, 13, 12, 0.55) !important;
+  flex-shrink: 0;
+}
+
+.quick-prompt-pill {
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(230, 193, 106, 0.24) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #DCE4E1 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease !important;
+}
+
+.quick-prompt-pill:hover {
+  border-color: rgba(230, 193, 106, 0.65) !important;
+  background: rgba(230, 193, 106, 0.14) !important;
+  color: #F4D993 !important;
+}
+
+/* Messages Scroll Area */
+.chat-messages-area {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 18px 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  min-height: 220px !important;
+}
+
+.chat-bubble-row.incoming .chat-bubble-content {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 14px 14px 14px 4px !important;
+  padding: 11px 14px !important;
+}
+
+.chat-bubble-row.outgoing .chat-bubble-content {
+  background: linear-gradient(135deg, #164437 0%, #0F3027 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.28) !important;
+  border-radius: 14px 14px 4px 14px !important;
+  padding: 11px 14px !important;
+}
+
+.chat-bubble-meta {
+  font-size: 10.5px !important;
+  color: #9EB3AC !important;
+  margin-bottom: 4px !important;
+  display: block;
+}
+
+.chat-bubble-text {
+  font-size: 13px !important;
+  color: #F5F7F6 !important;
+  line-height: 1.48 !important;
+}
+
+/* Pinned Bottom Composer */
+.chat-input-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 18px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(11, 22, 19, 0.92) !important;
+  flex-shrink: 0;
+}
+
+.chat-text-input {
+  flex: 1 !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #FFFFFF !important;
+  font-size: 12.5px !important;
+  outline: none !important;
+}
+
+.chat-text-input:focus {
+  border-color: rgba(230, 193, 106, 0.6) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+  .shopkeeper-modal-dialog {
+    max-height: 92vh !important;
+    border-radius: 14px !important;
+  }
+
+  .modal-tab-switcher {
+    grid-template-columns: 1fr !important;
+  }
+
+  .purchased-item-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .item-card-right {
+    width: 100% !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .custody-segmented {
+    width: 100%;
+  }
+
+  .custody-seg-btn {
+    flex: 1;
+    text-align: center;
+  }
+}
