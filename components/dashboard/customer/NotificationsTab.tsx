@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { NotificationCategory } from '@/types/customer-dashboard';
 import { apiRequest } from '@/lib/client/api';
+import './notifications-luxury.css';
 
 interface ApiNotification {
   id: string;

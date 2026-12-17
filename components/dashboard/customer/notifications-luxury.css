@@ -1,0 +1,199 @@
+/* ==========================================================================
+   LUMIÈRE NOTIFICATIONS FEED — CONSISTENT EDITORIAL IVORY & EMERALD THEME
+   Ensures high contrast across Customer, Shopkeeper, Trader & Admin portals.
+   ========================================================================== */
+
+.customer-notifications-module {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.customer-notifications-module .notifications-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.customer-notifications-module .notif-category-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.customer-notifications-module .notif-pill {
+  padding: 8px 15px !important;
+  border-radius: 999px !important;
+  border: 1px solid #DDD6C8 !important;
+  background: #FFFFFF !important;
+  color: #1F2D27 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease !important;
+}
+
+.customer-notifications-module .notif-pill:hover {
+  border-color: #0B1B17 !important;
+  background: #F4EFE6 !important;
+  color: #0B1B17 !important;
+}
+
+.customer-notifications-module .notif-pill.active {
+  background: #0B1B17 !important;
+  border-color: #0B1B17 !important;
+  color: #F4D993 !important;
+  box-shadow: 0 4px 12px rgba(11, 27, 23, 0.16) !important;
+}
+
+.customer-notifications-module .notif-actions .btn,
+.customer-notifications-module .notif-actions .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #C8A45D !important;
+  color: #0B1B17 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(11, 27, 23, 0.06) !important;
+}
+
+.customer-notifications-module .notif-actions .btn:hover {
+  background: #0B1B17 !important;
+  color: #F4D993 !important;
+  border-color: #0B1B17 !important;
+}
+
+.customer-notifications-module .dashboard-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E5DFD3 !important;
+  border-radius: 16px !important;
+  padding: 22px !important;
+  box-shadow: 0 8px 28px rgba(11, 27, 23, 0.06) !important;
+}
+
+.customer-notifications-module .dashboard-card-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 16px !important;
+  border-bottom: 1px solid #EFEAE0 !important;
+}
+
+.customer-notifications-module .dashboard-card-title {
+  color: #0B1B17 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  margin: 0 !important;
+}
+
+.customer-notifications-module .card-sub-hint {
+  color: #6B7570 !important;
+  font-size: 12.5px !important;
+  margin-top: 4px !important;
+}
+
+.customer-notifications-module .status-chip.vault {
+  background: #EDF5F1 !important;
+  color: #0E4A39 !important;
+  border: 1px solid #C2DDD1 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+}
+
+.customer-notifications-module .notifications-feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.customer-notifications-module .notification-card,
+.customer-notifications-module .notif-item-row {
+  background: #FAF8F4 !important;
+  border: 1px solid #E6E0D4 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  color: #16201B !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+
+.customer-notifications-module .notification-card.unread,
+.customer-notifications-module .notif-item-row.unread {
+  background: #F3F8F5 !important;
+  border-color: #BBD8CA !important;
+  border-left: 3.5px solid #0B1B17 !important;
+}
+
+.customer-notifications-module .notif-icon-box {
+  background: #FFFFFF !important;
+  border: 1px solid #E5DFD3 !important;
+  border-radius: 10px !important;
+}
+
+.customer-notifications-module .notif-title,
+.customer-notifications-module .notification-title {
+  color: #0B1B17 !important;
+  font-weight: 700 !important;
+}
+
+.customer-notifications-module .notif-desc,
+.customer-notifications-module .notification-desc {
+  color: #46544E !important;
+}
+
+.customer-notifications-module .notif-time,
+.customer-notifications-module .notification-time {
+  color: #77827D !important;
+}
+
+.customer-notifications-module .notif-read-toggle,
+.customer-notifications-module .btn-link-subtle {
+  color: #145A46 !important;
+  font-weight: 600 !important;
+}
+
+.customer-notifications-module .notif-unread-dot {
+  background: #C8A45D !important;
+}
+
+/* Compact full-height Shopkeeper Post-Item modal — zero vertical scrollbar on desktop */
+.lumiere-modal-dialog {
+  max-height: 94vh !important;
+  overflow: visible !important;
+}
+
+.lumiere-modal-form-compact .lumiere-form-grid {
+  gap: 10px 16px !important;
+}
+
+.lumiere-modal-form-compact .lumiere-form-group {
+  margin-bottom: 10px !important;
+}
+
+.lumiere-modal-form-compact textarea.lumiere-input {
+  min-height: 54px !important;
+  height: 54px !important;
+}
+
+.lumiere-modal-form-compact .lumiere-modal-actions {
+  margin-top: 12px !important;
+  padding-top: 12px !important;
+}
+
+@media (max-width: 640px) {
+  .lumiere-modal-dialog {
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+  }
+}

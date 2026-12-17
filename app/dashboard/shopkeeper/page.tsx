@@ -1535,7 +1535,8 @@ export default function ShopkeeperDashboard() {
 
             <form
               onSubmit={(e) => void handleSubmitNewProduct(e)}
-              style={{ padding: '24px 28px', maxHeight: 'calc(85vh - 100px)', overflowY: 'auto' }}
+              className="lumiere-modal-form-compact"
+              style={{ padding: '16px 24px 18px' }}
             >
               <div className="lumiere-form-grid-2col">
                 <div className="lumiere-form-field">
