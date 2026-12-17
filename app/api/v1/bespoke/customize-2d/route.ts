@@ -79,7 +79,7 @@ function buildJewelryKontextPrompt(params: {
 
   return (
     `${edits.join('. ')}. ` +
-    `Strictly preserve EVERY original sculptural detail of the jewelry piece — including all surrounding petals, floral shapes, carvings, band geometry, setting architecture, camera angle, lighting, and background — completely unchanged.`
+    `Keep every other part of the original jewelry design, structure, setting, camera angle, lighting, and background completely unchanged — modify ONLY what was explicitly requested.`
   );
 }
 
