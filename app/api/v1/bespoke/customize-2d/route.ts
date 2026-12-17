@@ -199,7 +199,7 @@ async function generateWithGeminiImage(params: {
 
   let lastErr = 'Gemini image generation failed.';
   for (const model of models) {
-    const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
