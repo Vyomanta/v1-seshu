@@ -220,12 +220,28 @@ export default function BespokeAtelierTab({
     reader.readAsDataURL(selected);
   };
 
+  const hasAny2DInput =
+    Boolean(origFile) ||
+    Boolean(customNote.trim()) ||
+    [mainShape, mainSize, mainColor, sideShape, sideSize, sideColor, metal].some(
+      v => v !== 'Keep Original'
+    );
+
+  const handleClearPhoto = () => {
+    setOrigFile(null);
+    setVersions([]);
+    setSelectedVersionIdx(0);
+    setError(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handlePreview2D = async () => {
-    if (!origFile || editing2D) return;
+    if (!hasAny2DInput || editing2D) return;
     setError(null);
     setSuccessMsg(null);
 
     const comboKey = JSON.stringify({
+      hasOrig: Boolean(origFile),
       mainShape, mainSize, mainColor, sideShape, sideSize, sideColor, metal, customNote: customNote.trim(),
     });
     const cachedIdx = versions.findIndex(v => v.key === comboKey);
@@ -237,7 +253,9 @@ export default function BespokeAtelierTab({
     setEditing2D(true);
     try {
       const form = new FormData();
-      form.append('image', origFile);
+      if (origFile) {
+        form.append('image', origFile);
+      }
       form.append('mainShape', mainShape);
       form.append('mainSize', mainSize);
       form.append('mainColor', mainColor);
@@ -403,9 +421,29 @@ export default function BespokeAtelierTab({
                 <span className="bespoke-step-num">1</span>
                 Upload &amp; Preview Photo
               </span>
-              {versions.length > 1 && (
-                <span className="bespoke-status-badge">{versions[selectedVersionIdx]?.label}</span>
-              )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                {versions.length > 0 && (
+                  <span className="bespoke-status-badge">{versions[selectedVersionIdx]?.label}</span>
+                )}
+                {(origFile || versions.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={handleClearPhoto}
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: 600,
+                      color: '#6B726E',
+                      background: 'transparent',
+                      border: '1px solid #DDD5C7',
+                      borderRadius: 999,
+                      padding: '2px 8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
             </div>
 
             <div
@@ -430,10 +468,10 @@ export default function BespokeAtelierTab({
                 <>
                   <Upload size={22} color="#8C6D2E" />
                   <span style={{ fontSize: 13, fontWeight: 700, color: '#0B1B17' }}>
-                    Click or drop jewelry photo
+                    Click or drop jewelry photo (optional)
                   </span>
-                  <span style={{ fontSize: 11.5, color: '#6B726E' }}>
-                    Rings, earrings, bracelets, pendants (PNG / JPG / WebP)
+                  <span style={{ fontSize: 11.5, color: '#6B726E', textAlign: 'center' }}>
+                    Upload a photo to edit, or skip and describe jewelry below for Prompt-Only 2D
                   </span>
                 </>
               )}
@@ -587,7 +625,11 @@ export default function BespokeAtelierTab({
             <input
               type="text"
               className="bespoke-input"
-              placeholder="Optional jewelry tweak (e.g. double halo, milgrain prongs)"
+              placeholder={
+                origFile
+                  ? 'Optional jewelry tweak (e.g. double halo, milgrain prongs)'
+                  : 'Describe jewelry to generate (e.g. 18k rose gold heart diamond ring with pink pave halo)'
+              }
               value={customNote}
               onChange={e => setCustomNote(e.target.value)}
             />
@@ -599,11 +641,11 @@ export default function BespokeAtelierTab({
               <button
                 type="button"
                 className="bespoke-btn-secondary"
-                disabled={!origFile || editing2D}
+                disabled={!hasAny2DInput || editing2D}
                 onClick={handlePreview2D}
               >
                 {editing2D ? <Loader2 size={14} className="bespoke-spin" /> : <Wand2 size={14} />}
-                {editing2D ? 'Updating…' : 'Preview 2D'}
+                {editing2D ? 'Generating 2D…' : origFile ? 'Preview 2D' : 'Generate 2D'}
               </button>
 
               <button

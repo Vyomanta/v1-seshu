@@ -32,14 +32,20 @@ describe('Bespoke 3D Atelier Security & Estimators', () => {
 
     const person = await validateJewelryCustomNote('add a woman hand wearing the ring');
     expect(person.allowed).toBe(false);
+
+    const chair = await validateJewelryCustomNote('make a blue wooden chair');
+    expect(chair.allowed).toBe(false);
   });
 
   it('allows legitimate jewelry customization notes', async () => {
     const ok1 = await validateJewelryCustomNote('add a delicate double halo with milgrain prongs');
     expect(ok1.allowed).toBe(true);
 
-    const ok2 = await validateJewelryCustomNote('');
+    const ok2 = await validateJewelryCustomNote('18k rose gold couple heart diamond ring');
     expect(ok2.allowed).toBe(true);
+
+    const ok3 = await validateJewelryCustomNote('');
+    expect(ok3.allowed).toBe(true);
   });
 
   it('enforces CUSTOMER-only RBAC for 3D creation', () => {

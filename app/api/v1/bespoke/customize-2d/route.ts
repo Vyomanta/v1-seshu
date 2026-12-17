@@ -84,6 +84,62 @@ function buildJewelryKontextPrompt(params: {
   );
 }
 
+function buildTextToJewelryPrompt(params: {
+  mainShape: string;
+  mainSize: string;
+  mainColor: string;
+  sideShape: string;
+  sideSize: string;
+  sideColor: string;
+  metal: string;
+  customNote: string;
+}): string {
+  const details: string[] = [];
+
+  const mainParts: string[] = [];
+  if (params.mainSize && params.mainSize !== 'Keep Original') {
+    mainParts.push(MAIN_SIZE_VISUAL_CUES[params.mainSize] ?? `${params.mainSize.split(' ')[0]} carat`);
+  }
+  if (params.mainShape && params.mainShape !== 'Keep Original') {
+    mainParts.push(`${params.mainShape} cut`);
+  }
+  if (params.mainColor && params.mainColor !== 'Keep Original') {
+    mainParts.push(params.mainColor);
+  }
+  if (mainParts.length > 0) {
+    details.push(`featuring a sparkling faceted ${mainParts.join(' ')} center gemstone`);
+  }
+
+  const sideParts: string[] = [];
+  if (params.sideShape && params.sideShape !== 'Keep Original') {
+    sideParts.push(`${params.sideShape} cut`);
+  }
+  if (params.sideSize && params.sideSize !== 'Keep Original') {
+    sideParts.push(`${params.sideSize.toLowerCase()} size`);
+  }
+  if (params.sideColor && params.sideColor !== 'Keep Original') {
+    sideParts.push(params.sideColor);
+  }
+  if (sideParts.length > 0) {
+    details.push(`accented with ${sideParts.join(' ')} side pave gemstones`);
+  }
+
+  if (params.metal && params.metal !== 'Keep Original') {
+    details.push(`crafted in mirror-polished ${params.metal}`);
+  }
+
+  const subject = params.customNote.trim()
+    ? params.customNote.trim()
+    : 'luxury diamond solitaire ring';
+
+  const specSuffix = details.length > 0 ? `, ${details.join(', ')}` : '';
+  return (
+    `Ultra-sharp luxury haute joaillerie studio product photograph of a single fine jewelry piece: ${subject}${specSuffix}. ` +
+    `Centered 3/4 hero angle, isolated on a clean pure seamless white background, crisp macro jewelry lighting, realistic faceted diamond fire and precious metal reflections. ` +
+    `No hands, no fingers, no people, no text, no watermark.`
+  );
+}
+
 export const POST = withRouteHandler(async (req: NextRequest) => {
   const ctx = await requireAuth(req);
   requireRole(ctx, ['CUSTOMER']);
@@ -103,40 +159,68 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
     throw Errors.badRequest('Enter your active Colab FLUX URL and click Connect before previewing in 2D.');
   }
 
-  const file = form.get('image');
-  if (!(file instanceof File) || file.size === 0 || file.size > 12 * 1024 * 1024) {
-    throw Errors.validation('Upload a valid JPEG, PNG, or WebP jewelry image under 12 MB.');
+  const rawFile = form.get('image');
+  const hasImage = rawFile instanceof File && rawFile.size > 0;
+  if (hasImage && rawFile.size > 12 * 1024 * 1024) {
+    throw Errors.validation('Uploaded jewelry image must be under 12 MB.');
   }
 
+  const mainShape = String(form.get('mainShape') ?? 'Keep Original');
+  const mainSize = String(form.get('mainSize') ?? 'Keep Original');
+  const mainColor = String(form.get('mainColor') ?? 'Keep Original');
+  const sideShape = String(form.get('sideShape') ?? 'Keep Original');
+  const sideSize = String(form.get('sideSize') ?? 'Keep Original');
+  const sideColor = String(form.get('sideColor') ?? 'Keep Original');
+  const metal = String(form.get('metal') ?? 'Keep Original');
   const rawCustomNote = String(form.get('customNote') ?? '');
+
   const guard = await validateJewelryCustomNote(rawCustomNote);
   if (!guard.allowed) {
     throw Errors.validation(guard.reason || 'Only jewelry design customizations are allowed.');
   }
 
-  const rawBytes = Buffer.from(await file.arrayBuffer());
-  const cleanPng = await sharp(rawBytes, { limitInputPixels: 25_000_000 })
-    .rotate()
-    .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
-    .png()
-    .toBuffer();
+  const hasDropdownChoice = [mainShape, mainSize, mainColor, sideShape, sideSize, sideColor, metal].some(
+    v => v && v !== 'Keep Original'
+  );
+  if (!hasImage && !guard.sanitizedNote && !hasDropdownChoice) {
+    throw Errors.validation(
+      'Upload a jewelry photo or describe a jewelry piece (or pick diamond/metal options) to generate in 2D.'
+    );
+  }
 
-  const prompt = buildJewelryKontextPrompt({
-    mainShape: String(form.get('mainShape') ?? 'Keep Original'),
-    mainSize: String(form.get('mainSize') ?? 'Keep Original'),
-    mainColor: String(form.get('mainColor') ?? 'Keep Original'),
-    sideShape: String(form.get('sideShape') ?? 'Keep Original'),
-    sideSize: String(form.get('sideSize') ?? 'Keep Original'),
-    sideColor: String(form.get('sideColor') ?? 'Keep Original'),
-    metal: String(form.get('metal') ?? 'Keep Original'),
+  const promptParams = {
+    mainShape,
+    mainSize,
+    mainColor,
+    sideShape,
+    sideSize,
+    sideColor,
+    metal,
     customNote: guard.sanitizedNote,
-  });
+  };
+
+  const prompt = hasImage
+    ? buildJewelryKontextPrompt(promptParams)
+    : buildTextToJewelryPrompt(promptParams);
 
   const outForm = new FormData();
-  outForm.append('image', new Blob([new Uint8Array(cleanPng)], { type: 'image/png' }), 'input.png');
+  if (hasImage) {
+    const rawBytes = Buffer.from(await rawFile.arrayBuffer());
+    const cleanPng = await sharp(rawBytes, { limitInputPixels: 25_000_000 })
+      .rotate()
+      .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
+      .png()
+      .toBuffer();
+    outForm.append('image', new Blob([new Uint8Array(cleanPng)], { type: 'image/png' }), 'input.png');
+    outForm.append('mode', 'img2img');
+    outForm.append('steps', '14');
+    outForm.append('guidance', '2.5');
+  } else {
+    outForm.append('mode', 'text2img');
+    outForm.append('steps', '18');
+    outForm.append('guidance', '3.5');
+  }
   outForm.append('prompt', prompt);
-  outForm.append('steps', '14');
-  outForm.append('guidance', '2.5');
 
   const res = await fetch(`${fluxUrl}/customize-2d`, {
     method: 'POST',

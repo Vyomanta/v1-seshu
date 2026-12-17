@@ -25,15 +25,19 @@ const BLOCKED_NON_JEWELRY_WORDS = [
 ];
 
 const JEWELRY_DOMAIN_WORDS = [
-  'ring', 'band', 'shank', 'prong', 'prongs', 'bezel', 'halo', 'pave', 'pavé', 'channel',
-  'cathedral', 'gallery', 'solitaire', 'eternity', 'bridal', 'filigree', 'milgrain', 'engraving',
-  'diamond', 'diamonds', 'gem', 'gemstone', 'stone', 'stones', 'ruby', 'emerald', 'sapphire',
-  'pearl', 'kundan', 'polki', 'moissanite', 'topaz', 'amethyst', 'opal', 'garnet', 'morganite',
-  'round', 'oval', 'heart', 'princess', 'square', 'pear', 'marquise', 'baguette', 'cushion', 'radiant', 'asscher', 'trillion',
-  'gold', 'silver', 'platinum', 'rhodium', 'rose', 'yellow', 'white', 'karat', '14k', '18k', '22k', '24k', 'metal', 'polish', 'matte', 'satin', 'brushed',
-  'earring', 'earrings', 'stud', 'hoop', 'drop', 'chandelier', 'chandbali', 'jhumka',
-  'necklace', 'pendant', 'chain', 'choker', 'bracelet', 'bangle', 'cuff', 'tennis', 'brooch', 'tiara', 'anklet',
-  'carat', 'ct', 'mm', 'bigger', 'smaller', 'thicker', 'thinner', 'wider', 'narrower', 'delicate', 'bold', 'double', 'triple', 'single', 'split', 'twist', 'twisted', 'vintage', 'modern', 'minimalist', 'floral', 'flower', 'leaf', 'vine', 'cluster', 'row', 'rows', 'side', 'center', 'main', 'accent', 'sparkle', 'brighter', 'darker', 'add', 'remove', 'change', 'make', 'keep', 'more', 'less', 'with', 'without', 'on', 'the', 'a', 'an', 'and', 'to', 'in', 'of', 'for',
+  'jewelry', 'jewellery', 'jewel', 'jewels',
+  'ring', 'rings', 'band', 'shank', 'prong', 'prongs', 'bezel', 'halo', 'pave', 'pavé', 'channel',
+  'cathedral', 'gallery', 'solitaire', 'eternity', 'bridal', 'engagement', 'wedding', 'signet', 'cocktail', 'trilogy',
+  'filigree', 'milgrain', 'engraving', 'setting', 'basket', 'crown', 'clasp',
+  'diamond', 'diamonds', 'gem', 'gems', 'gemstone', 'gemstones', 'stone', 'stones', 'crystal',
+  'ruby', 'rubies', 'emerald', 'emeralds', 'sapphire', 'sapphires', 'pearl', 'pearls',
+  'kundan', 'polki', 'moissanite', 'topaz', 'amethyst', 'opal', 'garnet', 'morganite', 'aquamarine', 'tanzanite', 'citrine', 'peridot', 'onyx', 'jade', 'turquoise',
+  'round', 'oval', 'heart', 'hearts', 'princess', 'square', 'pear', 'marquise', 'baguette', 'cushion', 'radiant', 'asscher', 'trillion', 'emeraldcut',
+  'gold', 'silver', 'platinum', 'rhodium', 'palladium', 'titanium', 'rose', 'yellow', 'white', 'karat', '14k', '18k', '22k', '24k', 'metal', 'vermeil',
+  'earring', 'earrings', 'stud', 'studs', 'hoop', 'hoops', 'drop', 'chandelier', 'chandbali', 'jhumka', 'earcuff',
+  'necklace', 'necklaces', 'pendant', 'pendants', 'locket', 'chain', 'choker', 'mangalsutra',
+  'bracelet', 'bracelets', 'bangle', 'bangles', 'cuff', 'tennis', 'brooch', 'tiara', 'anklet', 'nosepin',
+  'carat', 'carats', 'ct', 'mm', 'sparkle', 'facet', 'faceted', 'cluster', 'bypass', 'split', 'twisted', 'double', 'triple',
 ];
 
 export type GuardrailResult = {
