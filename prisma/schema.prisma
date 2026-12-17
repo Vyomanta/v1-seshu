@@ -96,7 +96,8 @@ model User {
   chatMessages          ChatMessage[]
   notifications         Notification[]
   auditLogs             AuditLog[]
-  bespokeDesigns        BespokeDesign[]      @relation("CustomerBespokeDesigns")
+  bespokeDesigns        BespokeDesign[]            @relation("CustomerBespokeDesigns")
+  subscriptions         MarketplaceSubscription[]
 
   @@index([role, kycStatus])
   @@index([organizationId])
@@ -689,4 +690,40 @@ model BespokeDesign {
 
   @@index([customerUserId, createdAt])
   @@index([shopkeeperOrgId, status])
+}
+
+// ============================================================================
+// 7. CUSTOMER MARKETPLACE SUBSCRIPTION (RAZORPAY CHECKOUT)
+// ============================================================================
+
+enum SubscriptionPlan {
+  MONTHLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+model MarketplaceSubscription {
+  id                 String             @id @default(cuid())
+  userId             String
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan               SubscriptionPlan
+  status             SubscriptionStatus @default(PENDING)
+  amountMinor        Int
+  currency           String             @default("INR")
+  displayUsd         Int
+  razorpayOrderId    String             @unique
+  razorpayPaymentId  String?            @unique
+  razorpaySignature  String?
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([userId, status, currentPeriodEnd])
 }

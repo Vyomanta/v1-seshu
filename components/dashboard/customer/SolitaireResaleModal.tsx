@@ -6,6 +6,7 @@ import {
   ApiClientError,
   createIdempotencyKey,
 } from '@/lib/client/api';
+import MarketplaceSubscriptionModal from './MarketplaceSubscriptionModal';
 
 export interface ResaleItemTarget {
   id: string; // RetailOrder id
@@ -44,6 +45,8 @@ export default function SolitaireResaleModal({
   const [sellerNote, setSellerNote] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showSubModal, setShowSubModal] = useState<boolean>(false);
+  const [subModalReason, setSubModalReason] = useState<string | null>(null);
   const [successResult, setSuccessResult] = useState<{
     method: 'shopkeeper' | 'marketplace';
     amount: string;
@@ -123,9 +126,14 @@ export default function SolitaireResaleModal({
         targetName: 'Lumière Retail Marketplace (Admin Curation Queue)',
       });
     } catch (err) {
-      setErrorMsg(
-        err instanceof ApiClientError ? err.message : 'Unable to submit peer resale listing.'
-      );
+      if (err instanceof ApiClientError && err.status === 403 && /marketplace pass/i.test(err.message)) {
+        setSubModalReason(err.message);
+        setShowSubModal(true);
+      } else {
+        setErrorMsg(
+          err instanceof ApiClientError ? err.message : 'Unable to submit peer resale listing.'
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -322,6 +330,18 @@ export default function SolitaireResaleModal({
           </>
         )}
       </div>
+
+      <MarketplaceSubscriptionModal
+        open={showSubModal}
+        reason={subModalReason}
+        onClose={() => setShowSubModal(false)}
+        onActivated={() => {
+          setShowSubModal(false);
+          setSubModalReason(null);
+          setErrorMsg(null);
+          void handlePublishToMarketplace();
+        }}
+      />
     </div>
   );
 }

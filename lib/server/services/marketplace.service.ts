@@ -6,6 +6,7 @@ import { Errors } from '../errors';
 import { formatUsdFromCents, generateReferenceCode } from '../format';
 import { serializeRetailListingPublic, serializeRetailOrder } from '../serializers';
 import { lockEscrowFunds } from './escrow.service';
+import { requireActiveMarketplaceSubscription } from './subscription.service';
 
 const RETAIL_LISTING_INCLUDE = {
   asset: {
@@ -132,6 +133,7 @@ export async function acquireMarketplaceListing(
 ) {
   requireRole(ctx, ['CUSTOMER']);
   requireVerifiedKyc(ctx);
+  await requireActiveMarketplaceSubscription(ctx);
 
   // Fast idempotency check
   const existingOrder = await prisma.retailOrder.findUnique({

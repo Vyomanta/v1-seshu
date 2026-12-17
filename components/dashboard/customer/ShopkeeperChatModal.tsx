@@ -7,6 +7,7 @@ import {
   createIdempotencyKey,
 } from '@/lib/client/api';
 import SolitaireResaleModal, { ResaleItemTarget } from './SolitaireResaleModal';
+import MarketplaceSubscriptionModal from './MarketplaceSubscriptionModal';
 import './shopkeeper-modal-polish.css';
 
 export interface BoutiqueCatalogListing {
@@ -93,6 +94,8 @@ export default function ShopkeeperChatModal({
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
   const [resaleTargetItem, setResaleTargetItem] = useState<ResaleItemTarget | null>(null);
   const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
+  const [showSubModal, setShowSubModal] = useState(false);
+  const [subModalReason, setSubModalReason] = useState<string | null>(null);
   const [deliveryPref, setDeliveryPref] = useState<'SWISS_FREEPORT_VAULT' | 'ARMORED_COURIER'>(
     'SWISS_FREEPORT_VAULT'
   );
@@ -191,7 +194,12 @@ export default function ShopkeeperChatModal({
       onRefreshParent();
       setActiveTab('items');
     } catch (err) {
-      setAlertMsg(err instanceof ApiClientError ? err.message : 'Unable to complete acquisition.');
+      if (err instanceof ApiClientError && err.status === 403 && /marketplace pass/i.test(err.message)) {
+        setSubModalReason(err.message);
+        setShowSubModal(true);
+      } else {
+        setAlertMsg(err instanceof ApiClientError ? err.message : 'Unable to complete acquisition.');
+      }
     } finally {
       setBusyOrderId(null);
     }
@@ -625,6 +633,17 @@ export default function ShopkeeperChatModal({
               ? `✓ 96% Buyback executed for ${res.payoutAmount} with ${shopkeeper.name}.`
               : `⏳ Peer resale submitted to Master Admin Curation Desk for ${res.payoutAmount} (Admin review required).`
           );
+        }}
+      />
+
+      <MarketplaceSubscriptionModal
+        open={showSubModal}
+        reason={subModalReason}
+        onClose={() => setShowSubModal(false)}
+        onActivated={() => {
+          setShowSubModal(false);
+          setSubModalReason(null);
+          setAlertMsg('✓ Lumière Marketplace Pass activated via Razorpay. You can now place your order.');
         }}
       />
     </div>

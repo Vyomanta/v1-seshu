@@ -10,6 +10,7 @@ import {
   serializeRetailOrder,
 } from '../serializers';
 import { refundLockedEscrow, settleBuybackPayout } from './escrow.service';
+import { requireActiveMarketplaceSubscription } from './subscription.service';
 
 const BUYBACK_RATE_BPS = 9600n; // Server-authoritative 96.00% guaranteed liquidity
 
@@ -460,6 +461,7 @@ export async function submitCollectorPeerResale(
 ) {
   requireRole(ctx, ['CUSTOMER']);
   requireVerifiedKyc(ctx);
+  await requireActiveMarketplaceSubscription(ctx);
 
   return prisma.$transaction(async (tx) => {
     const locked = await lockRowForUpdate(tx, 'DiamondAsset', params.assetId);

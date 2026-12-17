@@ -7,6 +7,9 @@ import {
   ApiClientError,
   createIdempotencyKey,
 } from '@/lib/client/api';
+import MarketplaceSubscriptionModal, {
+  MarketplaceSubscriptionState,
+} from './MarketplaceSubscriptionModal';
 
 interface ApiMarketplaceListing {
   id: string;
@@ -66,6 +69,7 @@ export default function MarketplaceTab({
   const [sortBy, setSortBy] = useState<'price_desc' | 'price_asc' | 'carats_desc'>('price_desc');
 
   const [selectedProduct, setSelectedProduct] = useState<ApiMarketplaceListing | null>(null);
+  const [pendingAcquireProduct, setPendingAcquireProduct] = useState<ApiMarketplaceListing | null>(null);
   const [deliveryChoice, setDeliveryChoice] = useState<'vault' | 'courier'>('vault');
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -74,6 +78,28 @@ export default function MarketplaceTab({
     name: string;
     delivery: string;
   } | null>(null);
+
+  const [subscription, setSubscription] = useState<MarketplaceSubscriptionState | null>(null);
+  const [subscriptionLoading, setSubscriptionLoading] = useState(true);
+  const [showSubModal, setShowSubModal] = useState(false);
+  const [subModalReason, setSubModalReason] = useState<string | null>(null);
+  const [subBannerSuccess, setSubBannerSuccess] = useState<string | null>(null);
+
+  const loadSubscription = useCallback(async () => {
+    setSubscriptionLoading(true);
+    try {
+      const res = await apiRequest<MarketplaceSubscriptionState>('/api/v1/customer/subscription');
+      setSubscription(res.data);
+    } catch {
+      setSubscription(null);
+    } finally {
+      setSubscriptionLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSubscription();
+  }, [loadSubscription]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -135,9 +161,16 @@ export default function MarketplaceTab({
       await loadData();
       onOrderAcquired();
     } catch (err) {
-      setCheckoutError(
-        err instanceof ApiClientError ? err.message : 'Unable to lock escrow for acquisition.'
-      );
+      if (err instanceof ApiClientError && err.status === 403 && /marketplace pass/i.test(err.message)) {
+        setPendingAcquireProduct(selectedProduct);
+        setSelectedProduct(null);
+        setSubModalReason(err.message);
+        setShowSubModal(true);
+      } else {
+        setCheckoutError(
+          err instanceof ApiClientError ? err.message : 'Unable to lock escrow for acquisition.'
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -160,6 +193,114 @@ export default function MarketplaceTab({
             </span>
           )}
         </div>
+
+        {/* Customer Marketplace Pass Subscription Bar */}
+        {!subscriptionLoading && (
+          <div
+            style={{
+              marginTop: '14px',
+              padding: '12px 16px',
+              borderRadius: '12px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '12px',
+              background: subscription?.active ? '#EDF7F2' : '#FDF8EC',
+              border: subscription?.active ? '1px solid #B7E0CB' : '1px solid #E5D09D',
+            }}
+          >
+            {subscription?.active ? (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '3px 10px',
+                      borderRadius: '999px',
+                      background: '#0B1B17',
+                      color: '#A7F3D0',
+                      fontSize: '10.5px',
+                      fontWeight: 700,
+                      letterSpacing: '0.06em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    ✓ Marketplace Pass Active
+                  </span>
+                  <span style={{ fontSize: '12px', color: '#14382A', fontWeight: 500 }}>
+                    {subscription.subscription?.plan === 'ANNUAL'
+                      ? 'Annual Pass ($490/yr)'
+                      : 'Monthly Pass ($49/mo)'}
+                    {subscription.subscription?.currentPeriodEnd
+                      ? ` · Valid until ${new Date(
+                          subscription.subscription.currentPeriodEnd
+                        ).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}`
+                      : ''}
+                  </span>
+                </div>
+                <span style={{ fontSize: '11.5px', color: '#1E5B43', fontWeight: 600 }}>
+                  Buying &amp; Peer Resale Unlocked
+                </span>
+              </>
+            ) : (
+              <>
+                <div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#5F430E' }}>
+                    ✦ Lumière Retail Marketplace Pass Required to Buy or Resell Diamonds
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#7A5B1F', marginTop: '2px' }}>
+                    Browse freely anytime. Activate a Collector Pass ($49/mo or $490/yr via Razorpay) to lock escrow acquisitions or list stones for peer resale.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubModalReason(null);
+                    setShowSubModal(true);
+                  }}
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    background: '#0B1B17',
+                    color: '#FAF8F5',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    letterSpacing: '0.03em',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Subscribe ($49/mo) via Razorpay ➔
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {subBannerSuccess && (
+          <div
+            style={{
+              marginTop: '10px',
+              padding: '10px 14px',
+              borderRadius: '10px',
+              background: '#ECFDF5',
+              border: '1px solid #A7F3D0',
+              color: '#065F46',
+              fontSize: '12px',
+              fontWeight: 600,
+            }}
+          >
+            {subBannerSuccess}
+          </div>
+        )}
 
         {/* Search, Channel & Sort Controls */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', marginTop: '16px' }}>
@@ -312,10 +453,18 @@ export default function MarketplaceTab({
                   style={{ padding: '8px 16px', fontSize: '11.5px' }}
                   onClick={() => {
                     setCheckoutError(null);
+                    if (!subscriptionLoading && !subscription?.active) {
+                      setPendingAcquireProduct(product);
+                      setSubModalReason(
+                        `Activate your Lumière Marketplace Pass ($49/mo or $490/yr) to acquire ${product.name}.`
+                      );
+                      setShowSubModal(true);
+                      return;
+                    }
                     setSelectedProduct(product);
                   }}
                 >
-                  Acquire ➔
+                  {!subscriptionLoading && !subscription?.active ? 'Unlock to Acquire ➔' : 'Acquire ➔'}
                 </button>
               </div>
             </div>
@@ -447,6 +596,27 @@ export default function MarketplaceTab({
           </div>
         </div>
       )}
+      {/* Razorpay Marketplace Subscription Modal */}
+      <MarketplaceSubscriptionModal
+        open={showSubModal}
+        reason={subModalReason}
+        onClose={() => {
+          setShowSubModal(false);
+          setPendingAcquireProduct(null);
+        }}
+        onActivated={(activeSub) => {
+          setSubscription(activeSub);
+          setShowSubModal(false);
+          setSubModalReason(null);
+          setSubBannerSuccess(
+            '✓ Lumière Retail Marketplace Pass activated via Razorpay. Buying and peer resale are now unlocked.'
+          );
+          if (pendingAcquireProduct) {
+            setSelectedProduct(pendingAcquireProduct);
+            setPendingAcquireProduct(null);
+          }
+        }}
+      />
     </div>
   );
 }
