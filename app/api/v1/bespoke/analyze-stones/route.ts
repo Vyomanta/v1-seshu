@@ -53,66 +53,76 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
   const mimeType = m[1]!;
   const b64 = m[2]!;
 
-  try {
-    const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        model: 'gemini-4-hydrogen',
-        store: false,
-        input: [
-          {
-            type: 'image',
-            mime_type: mimeType,
-            data: b64,
-          },
-          {
-            type: 'text',
-            text:
-              `You are a master GIA gemologist & MatrixGold CAD technician. Count EVERY visible gemstone/diamond on this fine jewelry piece with extreme precision.\n` +
-              `Return ONLY valid JSON matching: {"stones":[{"role":"center"|"accent"|"melee","shape":"Round"|"Princess (Square)"|"Oval"|"Emerald"|"Pear"|"Marquise"|"Cushion"|"Heart"|"Trillion","stoneType":"Diamond"|"Emerald"|"Ruby"|"Sapphire"|"Pink Diamond"|"Yellow Diamond","count":<exact integer count>,"relativeSizeFraction":<stone diameter divided by overall piece span, e.g. 0.09 for a 2mm stone on a 22mm ring, 0.30 for a 6.5mm center stone>,"aspectRatio":<length/width >= 1.0>}]}.\n` +
-              `Group graduated melee stones into separate entries by size if visibly graduated. Do NOT include any markdown or text outside the JSON.`,
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(20_000),
-    });
+  const models = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+  let lastReason = 'upstream_error';
 
-    if (!res.ok) {
-      return NextResponse.json({ data: { visionBom: null, reason: `upstream_${res.status}` } });
+  for (const model of models) {
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          model,
+          store: false,
+          input: [
+            {
+              type: 'image',
+              mime_type: mimeType,
+              data: b64,
+            },
+            {
+              type: 'text',
+              text:
+                `You are a master GIA gemologist & MatrixGold CAD technician. Count EVERY visible gemstone/diamond on this fine jewelry piece with extreme precision.\n` +
+                `Return ONLY valid JSON matching: {"stones":[{"role":"center"|"accent"|"melee","shape":"Round"|"Princess (Square)"|"Oval"|"Emerald"|"Pear"|"Marquise"|"Cushion"|"Heart"|"Trillion","stoneType":"Diamond"|"Emerald"|"Ruby"|"Sapphire"|"Pink Diamond"|"Yellow Diamond","count":<exact integer count>,"relativeSizeFraction":<stone diameter divided by overall piece span, e.g. 0.09 for a 2mm stone on a 22mm ring, 0.30 for a 6.5mm center stone>,"aspectRatio":<length/width >= 1.0>}]}.\n` +
+                `Group graduated melee stones into separate entries by size if visibly graduated. Do NOT include any markdown or text outside the JSON.`,
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(20_000),
+      });
+
+      if (!res.ok) {
+        lastReason = `upstream_${model}_${res.status}`;
+        continue;
+      }
+
+      const payload = (await res.json()) as {
+        output_text?: string;
+        outputs?: Array<{ text?: string }>;
+      };
+      const rawText = payload.output_text ?? payload.outputs?.map(o => o.text ?? '').join(' ') ?? '';
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        lastReason = 'unparseable_json';
+        continue;
+      }
+
+      const parsed = VisionResponseSchema.safeParse(JSON.parse(jsonMatch[0]));
+      if (!parsed.success) {
+        lastReason = 'schema_mismatch';
+        continue;
+      }
+
+      const visionBom = mergeVisionWith3DScale({
+        groups: parsed.data.stones as VisionDetectedStoneGroup[],
+        overallDimensionsMm: {
+          widthMm: Number(body.overallDimensionsMm.widthMm),
+          heightMm: Number(body.overallDimensionsMm.heightMm),
+          depthMm: Number(body.overallDimensionsMm.depthMm),
+          maxSpanMm: Number(body.overallDimensionsMm.maxSpanMm),
+        },
+        metalVolumeCm3: Number(body.metalVolumeCm3),
+      });
+
+      return NextResponse.json({ data: { visionBom, model } });
+    } catch {
+      lastReason = 'network_error';
     }
-
-    const payload = (await res.json()) as {
-      output_text?: string;
-      outputs?: Array<{ text?: string }>;
-    };
-    const rawText = payload.output_text ?? payload.outputs?.map(o => o.text ?? '').join(' ') ?? '';
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      return NextResponse.json({ data: { visionBom: null, reason: 'unparseable_json' } });
-    }
-
-    const parsed = VisionResponseSchema.safeParse(JSON.parse(jsonMatch[0]));
-    if (!parsed.success) {
-      return NextResponse.json({ data: { visionBom: null, reason: 'schema_mismatch' } });
-    }
-
-    const visionBom = mergeVisionWith3DScale({
-      groups: parsed.data.stones as VisionDetectedStoneGroup[],
-      overallDimensionsMm: {
-        widthMm: Number(body.overallDimensionsMm.widthMm),
-        heightMm: Number(body.overallDimensionsMm.heightMm),
-        depthMm: Number(body.overallDimensionsMm.depthMm),
-        maxSpanMm: Number(body.overallDimensionsMm.maxSpanMm),
-      },
-      metalVolumeCm3: Number(body.metalVolumeCm3),
-    });
-
-    return NextResponse.json({ data: { visionBom } });
-  } catch {
-    return NextResponse.json({ data: { visionBom: null, reason: 'network_error' } });
   }
+
+  return NextResponse.json({ data: { visionBom: null, reason: lastReason } });
 });

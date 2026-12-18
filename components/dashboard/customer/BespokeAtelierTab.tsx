@@ -209,9 +209,43 @@ export default function BespokeAtelierTab({
   );
 
   const displayedBom = useMemo<JewelryGemMetalBom>(() => {
-    if (measuredBom && glbUrl) return measuredBom;
+    if (measuredBom) return measuredBom;
     return buildPre3DEstimatedBom(bomHints, metalVolCm3);
-  }, [measuredBom, glbUrl, bomHints, metalVolCm3]);
+  }, [measuredBom, bomHints, metalVolCm3]);
+
+  // Instant Gemini Vision stone detection whenever a photo is uploaded or 2D-edited
+  useEffect(() => {
+    if (!activePreviewUrl || !activePreviewUrl.startsWith('data:image/')) return;
+    let cancelled = false;
+    const outerSpan = Math.round((RING_SIZE_DIAMETER_MM[ringSize] ?? 17.35) * 1.28 * 10) / 10;
+
+    void apiRequest<{ visionBom: JewelryGemMetalBom | null }>('/api/v1/bespoke/analyze-stones', {
+      method: 'POST',
+      body: {
+        imageDataUrl: activePreviewUrl,
+        overallDimensionsMm: {
+          widthMm: outerSpan,
+          heightMm: outerSpan,
+          depthMm: Math.round(outerSpan * 0.35 * 10) / 10,
+          maxSpanMm: outerSpan,
+        },
+        metalVolumeCm3: metalVolCm3,
+        geminiApiKey: geminiApiKey.trim() || undefined,
+      },
+    })
+      .then(res => {
+        if (!cancelled && res.data?.visionBom) {
+          setMeasuredBom(res.data.visionBom);
+        }
+      })
+      .catch(() => {
+        // Keep current estimate / 3D BOM silently
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePreviewUrl, ringSize, geminiApiKey, metalVolCm3]);
 
   const handle3DBomComputed = useCallback(
     (bom3D: JewelryGemMetalBom) => {
@@ -289,6 +323,7 @@ export default function BespokeAtelierTab({
     setOrigFile(null);
     setVersions([]);
     setSelectedVersionIdx(0);
+    setMeasuredBom(null);
     setError(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
