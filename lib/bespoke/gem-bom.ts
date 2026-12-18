@@ -57,7 +57,7 @@ export interface MetalWeightRatioRow {
 }
 
 export interface JewelryGemMetalBom {
-  source: '3d-measured' | 'pre-3d-estimate';
+  source: 'vision-3d-hybrid' | '3d-measured' | 'pre-3d-estimate';
   overallDimensionsMm: {
     widthMm: number;
     heightMm: number;
@@ -72,6 +72,17 @@ export interface JewelryGemMetalBom {
   grandTotalWtCt: number;
   metalVolumeCm3: number;
   metalRows: MetalWeightRatioRow[];
+}
+
+export interface VisionDetectedStoneGroup {
+  role: 'center' | 'accent' | 'melee';
+  shape: string;
+  stoneType: string;
+  count: number;
+  /** Approximate stone diameter/length as a fraction (0.02 – 0.60) of the jewelry piece's max span */
+  relativeSizeFraction: number;
+  /** Optional aspect ratio (length / width >= 1.0) */
+  aspectRatio?: number;
 }
 
 export interface GemMeshInput {
@@ -161,14 +172,73 @@ function roundToQuarterMm(mm: number): number {
   return Math.round(mm * 4) / 4;
 }
 
+interface StoneIslandBox {
+  minX: number;
+  minY: number;
+  minZ: number;
+  maxX: number;
+  maxY: number;
+  maxZ: number;
+  triCount: number;
+  /** Sampled triangle centroids along X, Y, Z in mm for 1D crown-peak splitting */
+  centroidsX: number[];
+  centroidsY: number[];
+  centroidsZ: number[];
+}
+
+/**
+ * Counts distinct diamond crown peaks along the longest axis of a fused stone island
+ * by binning triangle centroids into ~0.55 mm buckets and detecting local density maxima.
+ */
+function countCrownPeaksAlongAxis(coords: number[], minVal: number, maxVal: number): number {
+  const span = maxVal - minVal;
+  if (span < 2.8 || coords.length < 16) return 1;
+  const binSize = 0.55;
+  const numBins = Math.max(5, Math.min(80, Math.ceil(span / binSize)));
+  const hist = new Float64Array(numBins);
+  for (let i = 0; i < coords.length; i++) {
+    const b = Math.min(numBins - 1, Math.max(0, Math.floor(((coords[i]! - minVal) / span) * numBins)));
+    hist[b] = hist[b]! + 1;
+  }
+  // Smooth histogram with [0.25, 0.5, 0.25] kernel
+  const smooth = new Float64Array(numBins);
+  for (let i = 0; i < numBins; i++) {
+    const left = i > 0 ? hist[i - 1]! : hist[i]!;
+    const right = i < numBins - 1 ? hist[i + 1]! : hist[i]!;
+    smooth[i] = 0.25 * left + 0.5 * hist[i]! + 0.25 * right;
+  }
+  let maxH = 0;
+  for (let i = 0; i < numBins; i++) {
+    if (smooth[i]! > maxH) maxH = smooth[i]!;
+  }
+  if (maxH <= 0) return 1;
+
+  const minPeakSepBins = Math.max(2, Math.round(1.2 / (span / numBins)));
+  const threshold = maxH * 0.28;
+  let peaks = 0;
+  let lastPeakBin = -minPeakSepBins;
+  for (let i = 1; i < numBins - 1; i++) {
+    if (
+      smooth[i]! >= threshold &&
+      smooth[i]! >= smooth[i - 1]! &&
+      smooth[i]! > smooth[i + 1]! &&
+      i - lastPeakBin >= minPeakSepBins
+    ) {
+      peaks++;
+      lastPeakBin = i;
+    }
+  }
+  return Math.max(1, peaks);
+}
+
 /**
  * Fast Union-Find connected-component extractor on a single gem mesh bucket.
- * Merges vertices within 0.08 mm so non-indexed triangles of the same stone form one island.
+ * Merges vertices within 0.22 mm so split-normal / UV-seam vertices of the same stone form one island.
  */
 function extractStoneIslandsMm(
   mesh: GemMeshInput,
   mmPerUnit: number,
-): Array<{ minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number; triCount: number }> {
+): StoneIslandBox[] {
   const pos = mesh.positions;
   const idx = mesh.indices;
   const triCount = idx ? Math.floor(idx.length / 3) : Math.floor(pos.length / 9);
@@ -224,10 +294,7 @@ function extractStoneIslandsMm(
     union(c1, c2);
   }
 
-  const boxes = new Map<
-    number,
-    { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number; triCount: number }
-  >();
+  const boxes = new Map<number, StoneIslandBox>();
 
   for (let t = 0; t < triCount; t++) {
     const root = find(triCells[t * 3]!);
@@ -241,21 +308,31 @@ function extractStoneIslandsMm(
         maxY: -Infinity,
         maxZ: -Infinity,
         triCount: 0,
+        centroidsX: [],
+        centroidsY: [],
+        centroidsZ: [],
       };
       boxes.set(root, box);
     }
     box.triCount++;
+    let sx = 0, sy = 0, sz = 0;
     for (let k = 0; k < 3; k++) {
       const vi = (idx ? idx[t * 3 + k]! : t * 3 + k) * 3;
       const x = pos[vi]! * mmPerUnit;
       const y = pos[vi + 1]! * mmPerUnit;
       const z = pos[vi + 2]! * mmPerUnit;
+      sx += x; sy += y; sz += z;
       if (x < box.minX) box.minX = x;
       if (y < box.minY) box.minY = y;
       if (z < box.minZ) box.minZ = z;
       if (x > box.maxX) box.maxX = x;
       if (y > box.maxY) box.maxY = y;
       if (z > box.maxZ) box.maxZ = z;
+    }
+    if (box.centroidsX.length < 4000) {
+      box.centroidsX.push(sx / 3);
+      box.centroidsY.push(sy / 3);
+      box.centroidsZ.push(sz / 3);
     }
   }
 
@@ -285,10 +362,54 @@ export function analyzeGemMeshesToBom(params: {
   const defaultColoredLabel =
     hints.mainColor && hints.mainColor !== 'Keep Original' ? hints.mainColor : 'Colored Gemstone';
 
+  const addMeleeStone = (diaMm: number, count: number) => {
+    const bracket = matchNearestSieve(Math.max(0.75, Math.min(2.55, diaMm)));
+    const existing = meleeMap.get(bracket.sieveSize);
+    if (existing) {
+      existing.pcs += count;
+      existing.totalWt = Math.round(existing.pcs * existing.wtPerPc * 100) / 100;
+    } else {
+      meleeMap.set(bracket.sieveSize, {
+        sieveSize: bracket.sieveSize,
+        wtPerPc: bracket.wtPerPc,
+        diaMm: bracket.diaMm,
+        pcs: count,
+        totalWt: Math.round(count * bracket.wtPerPc * 100) / 100,
+      });
+    }
+  };
+
+  const addFeatureStone = (lenMm: number, widMm: number, shape: string, stoneType: string, count: number) => {
+    const rLen = roundToQuarterMm(Math.min(13, lenMm));
+    const rWid = roundToQuarterMm(Math.min(13, widMm));
+    const wtPc = estimateFeatureStoneCarats(rLen, rWid, shape);
+    const sizeLabel = `${rLen.toFixed(2)} × ${rWid.toFixed(2)}`;
+    const key = `${shape}|${stoneType}|${sizeLabel}`;
+    const existing = featureMap.get(key);
+    if (existing) {
+      existing.pcs += count;
+      existing.totalWeightCt = Math.round(existing.pcs * existing.weightPerPcCt * 100) / 100;
+    } else {
+      featureMap.set(key, {
+        shape,
+        stoneType,
+        sizeMmLabel: sizeLabel,
+        lengthMm: rLen,
+        widthMm: rWid,
+        pcs: count,
+        weightPerPcCt: wtPc,
+        totalWeightCt: Math.round(count * wtPc * 100) / 100,
+      });
+    }
+  };
+
   for (const mesh of gemMeshes) {
     const islands = extractStoneIslandsMm(mesh, mmPerUnit);
     for (const box of islands) {
-      const dims = [box.maxX - box.minX, box.maxY - box.minY, box.maxZ - box.minZ].sort((a, b) => b - a);
+      const spanX = box.maxX - box.minX;
+      const spanY = box.maxY - box.minY;
+      const spanZ = box.maxZ - box.minZ;
+      const dims = [spanX, spanY, spanZ].sort((a, b) => b - a);
       const dMax = dims[0]!;
       const dMid = dims[1]!;
       const dMin = dims[2]!;
@@ -296,77 +417,55 @@ export function analyzeGemMeshesToBom(params: {
       // Skip tiny noise specks (< 0.65 mm)
       if (dMax < 0.65 || dMid < 0.50) continue;
 
-      // Smart pavé / eternity band split:
-      // 1) Elongated pavé strip (dMax > 2.15 * dMid and dMid <= 2.8 mm)
-      // 2) Curved ring-wide fused pavé arc (dMax > 55% of piece span, e.g. eternity / half-eternity row)
+      const stoneType = mesh.layer === 'colored_gem' ? defaultColoredLabel : 'Diamond';
+
+      // Crown-peak count along the island's longest axis (detects touching pairs / rows)
+      const longestCoords =
+        spanX >= spanY && spanX >= spanZ
+          ? { coords: box.centroidsX, min: box.minX, max: box.maxX }
+          : spanY >= spanZ
+            ? { coords: box.centroidsY, min: box.minY, max: box.maxY }
+            : { coords: box.centroidsZ, min: box.minZ, max: box.maxZ };
+      const crownPeaks = countCrownPeaksAlongAxis(longestCoords.coords, longestCoords.min, longestCoords.max);
+
+      // 1) Smart touching-pair / pavé row / eternity arc split
       const isFusedCurvedArc = dMax > Math.max(10.5, maxSpanMm * 0.52) && dMin <= 4.5;
-      if ((dMax > dMid * 2.15 && dMid <= 2.8) || isFusedCurvedArc) {
+      const isElongatedTouchingRow = dMax > dMid * 1.52 && dMid <= 3.4;
+      if (isFusedCurvedArc || isElongatedTouchingRow) {
+        const arcLengthMm = isFusedCurvedArc ? dMax * 1.22 : dMax;
         const estStoneDia = isFusedCurvedArc
           ? Math.max(0.9, Math.min(2.5, dMin * 0.72))
-          : Math.max(0.8, Math.min(2.5, (dMid + dMin) * 0.55));
-        const arcLengthMm = isFusedCurvedArc ? dMax * 1.22 : dMax;
-        const estCount = Math.max(2, Math.min(48, Math.round(arcLengthMm / (estStoneDia * 1.18))));
-        const bracket = matchNearestSieve(estStoneDia);
-        const existing = meleeMap.get(bracket.sieveSize);
-        if (existing) {
-          existing.pcs += estCount;
-          existing.totalWt = Math.round(existing.pcs * existing.wtPerPc * 100) / 100;
+          : Math.max(0.85, Math.min(2.9, dMid * 0.88));
+        const geomCount = Math.max(2, Math.min(48, Math.round(arcLengthMm / (estStoneDia * 1.08))));
+        const estCount = crownPeaks >= 2 ? Math.max(crownPeaks, geomCount) : geomCount;
+        const perStoneDia = Math.min(estStoneDia, arcLengthMm / estCount);
+        if (perStoneDia < 2.60) {
+          addMeleeStone(perStoneDia, estCount);
         } else {
-          meleeMap.set(bracket.sieveSize, {
-            sieveSize: bracket.sieveSize,
-            wtPerPc: bracket.wtPerPc,
-            diaMm: bracket.diaMm,
-            pcs: estCount,
-            totalWt: Math.round(estCount * bracket.wtPerPc * 100) / 100,
-          });
+          addFeatureStone(perStoneDia, perStoneDia, defaultMainShape, stoneType, estCount);
         }
         continue;
       }
 
-      // Single melee diamond (0.65 mm – 2.59 mm)
+      // 2) Wide touching cluster with >= 2 distinct crown peaks (e.g., 2 adjacent 2.1 mm stones fused into 4.25 x 4.00)
+      if (crownPeaks >= 2 && dMax <= 8.5 && dMid <= 4.6 && mesh.layer === 'white_diamond') {
+        const perStoneDia = Math.max(0.9, dMax / crownPeaks);
+        if (perStoneDia < 2.60) {
+          addMeleeStone(perStoneDia, crownPeaks);
+        } else {
+          addFeatureStone(perStoneDia, Math.min(dMid, perStoneDia), defaultMainShape, stoneType, crownPeaks);
+        }
+        continue;
+      }
+
+      // 3) Single melee diamond (0.65 mm – 2.59 mm)
       if (dMax < 2.60) {
-        const dia = Math.max(0.75, (dMax + dMid) * 0.5);
-        const bracket = matchNearestSieve(dia);
-        const existing = meleeMap.get(bracket.sieveSize);
-        if (existing) {
-          existing.pcs += 1;
-          existing.totalWt = Math.round(existing.pcs * existing.wtPerPc * 100) / 100;
-        } else {
-          meleeMap.set(bracket.sieveSize, {
-            sieveSize: bracket.sieveSize,
-            wtPerPc: bracket.wtPerPc,
-            diaMm: bracket.diaMm,
-            pcs: 1,
-            totalWt: Math.round(bracket.wtPerPc * 100) / 100,
-          });
-        }
+        addMeleeStone((dMax + dMid) * 0.5, 1);
         continue;
       }
 
-      // Feature / Center Stone (2.60 mm – 13.0 mm)
-      const lenMm = roundToQuarterMm(Math.min(13, dMax));
-      const widMm = roundToQuarterMm(Math.min(13, dMid));
-      const shape = mesh.layer === 'colored_gem' ? defaultMainShape : defaultMainShape;
-      const stoneType = mesh.layer === 'colored_gem' ? defaultColoredLabel : 'Diamond';
-      const wtPc = estimateFeatureStoneCarats(lenMm, widMm, shape);
-      const sizeLabel = `${lenMm.toFixed(2)} × ${widMm.toFixed(2)}`;
-      const key = `${shape}|${stoneType}|${sizeLabel}`;
-      const existing = featureMap.get(key);
-      if (existing) {
-        existing.pcs += 1;
-        existing.totalWeightCt = Math.round(existing.pcs * existing.weightPerPcCt * 100) / 100;
-      } else {
-        featureMap.set(key, {
-          shape,
-          stoneType,
-          sizeMmLabel: sizeLabel,
-          lengthMm: lenMm,
-          widthMm: widMm,
-          pcs: 1,
-          weightPerPcCt: wtPc,
-          totalWeightCt: wtPc,
-        });
-      }
+      // 4) Single Feature / Center Stone (2.60 mm – 13.0 mm)
+      addFeatureStone(dMax, dMid, defaultMainShape, stoneType, 1);
     }
   }
 
@@ -506,4 +605,87 @@ export function formatGemBomCsv(bom: JewelryGemMetalBom, title: string): string 
   }
 
   return lines.join('\r\n');
+}
+
+/**
+ * Fuses high-precision 2D Vision stone counts & relative sizes with the 3D-calibrated millimeter span & metal volume.
+ */
+export function mergeVisionWith3DScale(params: {
+  groups: VisionDetectedStoneGroup[];
+  overallDimensionsMm: { widthMm: number; heightMm: number; depthMm: number; maxSpanMm: number };
+  metalVolumeCm3: number;
+}): JewelryGemMetalBom {
+  const { groups, overallDimensionsMm, metalVolumeCm3 } = params;
+  const maxSpanMm = Math.max(8, overallDimensionsMm.maxSpanMm);
+
+  const featureMap = new Map<string, FeatureStoneRow>();
+  const meleeMap = new Map<string, MeleeSieveRow>();
+
+  for (const g of groups) {
+    const count = Math.max(1, Math.min(200, Math.round(g.count)));
+    const frac = Math.max(0.02, Math.min(0.60, g.relativeSizeFraction));
+    const estMm = maxSpanMm * frac;
+
+    if (g.role === 'melee' || estMm < 2.60) {
+      const bracket = matchNearestSieve(Math.max(0.75, Math.min(2.55, estMm)));
+      const existing = meleeMap.get(bracket.sieveSize);
+      if (existing) {
+        existing.pcs += count;
+        existing.totalWt = Math.round(existing.pcs * existing.wtPerPc * 100) / 100;
+      } else {
+        meleeMap.set(bracket.sieveSize, {
+          sieveSize: bracket.sieveSize,
+          wtPerPc: bracket.wtPerPc,
+          diaMm: bracket.diaMm,
+          pcs: count,
+          totalWt: Math.round(count * bracket.wtPerPc * 100) / 100,
+        });
+      }
+    } else {
+      const aspect = Math.max(1.0, Math.min(2.2, g.aspectRatio ?? 1.0));
+      const lenMm = roundToQuarterMm(Math.min(16, estMm));
+      const widMm = roundToQuarterMm(Math.min(16, estMm / aspect));
+      const shape = g.shape.trim() || 'Round';
+      const stoneType = g.stoneType.trim() || 'Diamond';
+      const wtPc = estimateFeatureStoneCarats(lenMm, widMm, shape);
+      const sizeLabel = `${lenMm.toFixed(2)} × ${widMm.toFixed(2)}`;
+      const key = `${shape}|${stoneType}|${sizeLabel}`;
+      const existing = featureMap.get(key);
+      if (existing) {
+        existing.pcs += count;
+        existing.totalWeightCt = Math.round(existing.pcs * existing.weightPerPcCt * 100) / 100;
+      } else {
+        featureMap.set(key, {
+          shape,
+          stoneType,
+          sizeMmLabel: sizeLabel,
+          lengthMm: lenMm,
+          widthMm: widMm,
+          pcs: count,
+          weightPerPcCt: wtPc,
+          totalWeightCt: Math.round(count * wtPc * 100) / 100,
+        });
+      }
+    }
+  }
+
+  const featureStones = Array.from(featureMap.values()).sort((a, b) => b.lengthMm - a.lengthMm);
+  const meleeSieveRows = Array.from(meleeMap.values()).sort((a, b) => a.diaMm - b.diaMm);
+  const meleeTotalPcs = meleeSieveRows.reduce((s, r) => s + r.pcs, 0);
+  const meleeTotalWtCt = Math.round(meleeSieveRows.reduce((s, r) => s + r.totalWt, 0) * 100) / 100;
+  const featureTotalPcs = featureStones.reduce((s, r) => s + r.pcs, 0);
+  const featureTotalWtCt = Math.round(featureStones.reduce((s, r) => s + r.totalWeightCt, 0) * 100) / 100;
+
+  return {
+    source: 'vision-3d-hybrid',
+    overallDimensionsMm,
+    featureStones,
+    meleeSieveRows,
+    meleeTotalPcs,
+    meleeTotalWtCt,
+    grandTotalPcs: featureTotalPcs + meleeTotalPcs,
+    grandTotalWtCt: Math.round((featureTotalWtCt + meleeTotalWtCt) * 100) / 100,
+    metalVolumeCm3: Math.round(metalVolumeCm3 * 1000) / 1000,
+    metalRows: buildMetalWeightRows(metalVolumeCm3),
+  };
 }

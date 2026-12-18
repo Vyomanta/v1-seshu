@@ -61,15 +61,25 @@ export default function GemMetalBomTable({ bom, compact = false }: GemMetalBomTa
             textTransform: 'uppercase',
             padding: '2px 8px',
             borderRadius: 999,
-            background: bom.source === '3d-measured' ? 'rgba(16,185,129,0.22)' : 'rgba(230,200,139,0.2)',
-            color: bom.source === '3d-measured' ? '#A7F3D0' : '#F3DCAA',
+            background:
+              bom.source === 'vision-3d-hybrid' || bom.source === '3d-measured'
+                ? 'rgba(16,185,129,0.22)'
+                : 'rgba(230,200,139,0.2)',
+            color:
+              bom.source === 'vision-3d-hybrid' || bom.source === '3d-measured'
+                ? '#A7F3D0'
+                : '#F3DCAA',
             border:
-              bom.source === '3d-measured'
+              bom.source === 'vision-3d-hybrid' || bom.source === '3d-measured'
                 ? '1px solid rgba(167,243,208,0.35)'
                 : '1px solid rgba(230,200,139,0.35)',
           }}
         >
-          {bom.source === '3d-measured' ? '✓ 3D Calibrated' : 'Pre-3D Estimate'}
+          {bom.source === 'vision-3d-hybrid'
+            ? '✓ Vision + 3D Calibrated'
+            : bom.source === '3d-measured'
+              ? '✓ 3D Calibrated'
+              : 'Pre-3D Estimate'}
         </span>
       </div>
 

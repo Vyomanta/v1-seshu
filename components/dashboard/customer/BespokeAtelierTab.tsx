@@ -213,6 +213,33 @@ export default function BespokeAtelierTab({
     return buildPre3DEstimatedBom(bomHints, metalVolCm3);
   }, [measuredBom, glbUrl, bomHints, metalVolCm3]);
 
+  const handle3DBomComputed = useCallback(
+    (bom3D: JewelryGemMetalBom) => {
+      setMeasuredBom(bom3D);
+      const refImage = activeDesign?.approvedImageBase64 || activePreviewUrl;
+      if (!refImage || !refImage.startsWith('data:image/')) return;
+
+      void apiRequest<{ visionBom: JewelryGemMetalBom | null }>('/api/v1/bespoke/analyze-stones', {
+        method: 'POST',
+        body: {
+          imageDataUrl: refImage,
+          overallDimensionsMm: bom3D.overallDimensionsMm,
+          metalVolumeCm3: bom3D.metalVolumeCm3,
+          geminiApiKey: geminiApiKey.trim() || undefined,
+        },
+      })
+        .then(res => {
+          if (res.data?.visionBom) {
+            setMeasuredBom(res.data.visionBom);
+          }
+        })
+        .catch(() => {
+          // Keep 3D crown-peak calibrated BOM silently
+        });
+    },
+    [activeDesign?.approvedImageBase64, activePreviewUrl, geminiApiKey],
+  );
+
   // Keep reference to estimators for saved-design metadata compatibility
   void estimateMainDiamondCarat;
   void estimateMetalWeightsGrams;
@@ -890,7 +917,7 @@ export default function BespokeAtelierTab({
           ringDiameterMm={RING_SIZE_DIAMETER_MM[ringSize] ?? 17.35}
           bomHints={bomHints}
           onMetalVolumeCm3={setMetalVolCm3}
-          onGemBomComputed={setMeasuredBom}
+          onGemBomComputed={handle3DBomComputed}
           showGlbDownload={true}
         />
       </div>

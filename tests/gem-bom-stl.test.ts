@@ -3,6 +3,7 @@ import {
   analyzeGemMeshesToBom,
   formatGemBomCsv,
   matchNearestSieve,
+  mergeVisionWith3DScale,
 } from '@/lib/bespoke/gem-bom';
 import { writeBinaryStl } from '@/lib/bespoke/stl-writer';
 
@@ -89,5 +90,46 @@ describe('Gem & Metal BOM Analyzer + Binary STL Exporter', () => {
     expect(stl!.length).toBe(84 + 12 * 50);
     expect(stl!.readUInt32LE(80)).toBe(12);
     expect(stl!.subarray(0, 8).toString('ascii')).toBe('Test STL');
+  });
+
+  it('splits a touching pair of 2.3 mm diamonds (5.0 x 2.5 mm fused island) into 2 melee stones', () => {
+    const fusedPair = makeBoxTriangles(0, 0, 0, 5.0, 2.5, 1.5);
+    const bom = analyzeGemMeshesToBom({
+      gemMeshes: [{ layer: 'white_diamond', positions: fusedPair, indices: null }],
+      mmPerUnit: 1.0,
+      overallDimensionsMm: { widthMm: 22.2, heightMm: 22.2, depthMm: 5.5 },
+      metalVolumeCm3: 0.27,
+      hints: {
+        mainShape: 'Round',
+        mainSize: 'Keep Original',
+        mainColor: 'Keep Original',
+        sideShape: 'Round',
+        sideSize: 'Keep Original',
+        sideColor: 'Keep Original',
+        metal: '18K Yellow Gold',
+      },
+    });
+    expect(bom.meleeTotalPcs).toBe(2);
+    expect(bom.featureStones).toHaveLength(0);
+    expect(bom.grandTotalWtCt).toBeLessThan(0.15);
+  });
+
+  it('fuses 2D Vision stone counts with 3D millimeter calibration into a MatrixGold BOM', () => {
+    const bom = mergeVisionWith3DScale({
+      groups: [
+        { role: 'center', shape: 'Trillion', stoneType: 'Emerald', count: 2, relativeSizeFraction: 0.35 },
+        { role: 'accent', shape: 'Trillion', stoneType: 'Diamond', count: 2, relativeSizeFraction: 0.175 },
+        { role: 'melee', shape: 'Round', stoneType: 'Diamond', count: 6, relativeSizeFraction: 0.04 },
+        { role: 'melee', shape: 'Round', stoneType: 'Diamond', count: 8, relativeSizeFraction: 0.065 },
+      ],
+      overallDimensionsMm: { widthMm: 14, heightMm: 20, depthMm: 10, maxSpanMm: 20.0 },
+      metalVolumeCm3: 0.18,
+    });
+    expect(bom.source).toBe('vision-3d-hybrid');
+    expect(bom.featureStones).toHaveLength(2);
+    expect(bom.featureStones[0]!.sizeMmLabel).toBe('7.00 × 7.00');
+    expect(bom.featureStones[0]!.pcs).toBe(2);
+    expect(bom.meleeTotalPcs).toBe(14);
+    expect(bom.grandTotalPcs).toBe(18);
   });
 });
