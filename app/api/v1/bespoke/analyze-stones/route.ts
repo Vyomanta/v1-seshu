@@ -46,14 +46,35 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
     return NextResponse.json({ data: { visionBom: null, reason: 'no_api_key' } });
   }
 
-  const m = body.imageDataUrl.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+  const m = body.imageDataUrl.match(/^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=\s]+)$/);
   if (!m) {
     return NextResponse.json({ data: { visionBom: null, reason: 'invalid_image_data_url' } });
   }
-  const mimeType = m[1]!;
-  const b64 = m[2]!;
+  const mimeType = m[1] === 'image/jpg' ? 'image/jpeg' : m[1]!;
+  const b64 = m[2]!.replace(/\s+/g, '');
 
-  const models = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+  const extractText = (payload: Record<string, unknown>): string => {
+    const parts: string[] = [];
+    if (typeof payload.output_text === 'string') parts.push(payload.output_text);
+    const collect = (arr: unknown) => {
+      if (!Array.isArray(arr)) return;
+      for (const item of arr) {
+        if (item && typeof item === 'object') {
+          const obj = item as Record<string, unknown>;
+          if (typeof obj.text === 'string') parts.push(obj.text);
+          if (Array.isArray(obj.outputs)) collect(obj.outputs);
+          if (Array.isArray(obj.content)) collect(obj.content);
+          if (Array.isArray(obj.parts)) collect(obj.parts);
+        }
+      }
+    };
+    collect(payload.outputs);
+    collect(payload.steps);
+    collect(payload.candidates);
+    return parts.join('\n');
+  };
+
+  const models = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
   let lastReason = 'upstream_error';
 
   for (const model of models) {
@@ -90,20 +111,17 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
         continue;
       }
 
-      const payload = (await res.json()) as {
-        output_text?: string;
-        outputs?: Array<{ text?: string }>;
-      };
-      const rawText = payload.output_text ?? payload.outputs?.map(o => o.text ?? '').join(' ') ?? '';
+      const payload = (await res.json()) as Record<string, unknown>;
+      const rawText = extractText(payload);
       const jsonMatch = rawText.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
-        lastReason = 'unparseable_json';
+        lastReason = `unparseable_${model}`;
         continue;
       }
 
       const parsed = VisionResponseSchema.safeParse(JSON.parse(jsonMatch[0]));
       if (!parsed.success) {
-        lastReason = 'schema_mismatch';
+        lastReason = `schema_${model}`;
         continue;
       }
 
@@ -120,7 +138,7 @@ export const POST = withRouteHandler(async (req: NextRequest) => {
 
       return NextResponse.json({ data: { visionBom, model } });
     } catch {
-      lastReason = 'network_error';
+      lastReason = `network_${model}`;
     }
   }
 
