@@ -268,8 +268,10 @@ export default function BespokeJewelryViewer({
         scene.add(root);
 
         if (onMetalVolumeCm3 || onGemBomComputed) {
+          root.updateMatrixWorld(true);
           let rawMetalVol = 0;
           const gemMeshes: GemMeshInput[] = [];
+          const tmpV = new THREE.Vector3();
           root.traverse(obj => {
             if (!(obj instanceof THREE.Mesh)) return;
             const m = Array.isArray(obj.material) ? obj.material[0] : obj.material;
@@ -278,20 +280,32 @@ export default function BespokeJewelryViewer({
               obj.name.startsWith('white_diamonds_') || mName.startsWith('RealDiamond_');
             const isColored =
               obj.name.startsWith('colored_gemstones_') || mName.startsWith('RealGemstone_');
+            const posAttr = obj.geometry.attributes.position;
+            if (!posAttr) return;
+
             if (!isDiamond && !isColored) {
-              rawMetalVol += computeGeometryVolume(obj.geometry);
+              const worldScale = new THREE.Vector3();
+              obj.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), worldScale);
+              const volScale = Math.abs(worldScale.x * worldScale.y * worldScale.z);
+              rawMetalVol += computeGeometryVolume(obj.geometry) * (volScale > 1e-9 ? volScale : 1);
             } else if (onGemBomComputed) {
-              const posAttr = obj.geometry.attributes.position;
-              if (posAttr && posAttr.array instanceof Float32Array) {
-                const idxArr = obj.geometry.index?.array;
-                const indices =
-                  idxArr instanceof Uint32Array || idxArr instanceof Uint16Array ? idxArr : null;
-                gemMeshes.push({
-                  layer: isDiamond ? 'white_diamond' : 'colored_gem',
-                  positions: posAttr.array,
-                  indices,
-                });
+              // Transform local vertex positions into WORLD space to match `size` and `mmPerUnit`
+              const count = posAttr.count;
+              const worldPositions = new Float32Array(count * 3);
+              for (let i = 0; i < count; i++) {
+                tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(obj.matrixWorld);
+                worldPositions[i * 3] = tmpV.x;
+                worldPositions[i * 3 + 1] = tmpV.y;
+                worldPositions[i * 3 + 2] = tmpV.z;
               }
+              const idxArr = obj.geometry.index?.array;
+              const indices =
+                idxArr instanceof Uint32Array || idxArr instanceof Uint16Array ? idxArr : null;
+              gemMeshes.push({
+                layer: isDiamond ? 'white_diamond' : 'colored_gem',
+                positions: worldPositions,
+                indices,
+              });
             }
           });
           const maxSpan = Math.max(size.x, size.y, size.z, 0.01);

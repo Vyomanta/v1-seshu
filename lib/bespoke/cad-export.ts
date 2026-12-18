@@ -101,6 +101,7 @@ export async function buildShopkeeperCadZip(
     const mesh = node.getMesh();
     if (!mesh) continue;
     const nName = (node.getName() || mesh.getName() || '').toLowerCase();
+    const wm = node.getWorldMatrix();
 
     for (const prim of mesh.listPrimitives()) {
       const posAcc = prim.getAttribute('POSITION');
@@ -108,13 +109,16 @@ export async function buildShopkeeperCadZip(
       const rawPos = posAcc.getArray();
       if (!(rawPos instanceof Float32Array)) continue;
 
-      const idxAcc = prim.getIndices();
-      const idxArr = idxAcc?.getArray();
-      const indices =
-        idxArr instanceof Uint32Array || idxArr instanceof Uint16Array ? idxArr : null;
-
+      // Apply node world matrix (column-major 4x4) so all meshes share unified world coordinates
+      const worldPos = new Float32Array(rawPos.length);
       for (let i = 0; i < rawPos.length; i += 3) {
-        const x = rawPos[i]!, y = rawPos[i + 1]!, z = rawPos[i + 2]!;
+        const lx = rawPos[i]!, ly = rawPos[i + 1]!, lz = rawPos[i + 2]!;
+        const x = wm[0]! * lx + wm[4]! * ly + wm[8]! * lz + wm[12]!;
+        const y = wm[1]! * lx + wm[5]! * ly + wm[9]! * lz + wm[13]!;
+        const z = wm[2]! * lx + wm[6]! * ly + wm[10]! * lz + wm[14]!;
+        worldPos[i] = x;
+        worldPos[i + 1] = y;
+        worldPos[i + 2] = z;
         if (x < minX) minX = x;
         if (y < minY) minY = y;
         if (z < minZ) minZ = z;
@@ -122,6 +126,11 @@ export async function buildShopkeeperCadZip(
         if (y > maxY) maxY = y;
         if (z > maxZ) maxZ = z;
       }
+
+      const idxAcc = prim.getIndices();
+      const idxArr = idxAcc?.getArray();
+      const indices =
+        idxArr instanceof Uint32Array || idxArr instanceof Uint16Array ? idxArr : null;
 
       const matName = (prim.getMaterial()?.getName() || '').toLowerCase();
       let layer: MeshBucket['layer'] = 'metal';
@@ -131,7 +140,7 @@ export async function buildShopkeeperCadZip(
         layer = 'colored_gem';
       }
 
-      buckets.push({ layer, name: nName || layer, positions: rawPos, indices });
+      buckets.push({ layer, name: nName || layer, positions: worldPos, indices });
     }
   }
 

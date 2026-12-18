@@ -174,8 +174,8 @@ function extractStoneIslandsMm(
   const triCount = idx ? Math.floor(idx.length / 3) : Math.floor(pos.length / 9);
   if (triCount === 0) return [];
 
-  // Quantize vertices to 0.08 mm spatial keys so split-normal vertices of the same stone connect
-  const cellScale = mmPerUnit / 0.08;
+  // Quantize vertices to 0.22 mm spatial keys so split-normal / UV-seam vertices of the same stone merge cleanly
+  const cellScale = mmPerUnit / 0.22;
   const keyToCellId = new Map<string, number>();
   const triCells = new Int32Array(triCount * 3);
   let nextCellId = 0;
@@ -259,7 +259,7 @@ function extractStoneIslandsMm(
     }
   }
 
-  return Array.from(boxes.values()).filter(b => b.triCount >= 4);
+  return Array.from(boxes.values()).filter(b => b.triCount >= 12);
 }
 
 /**
@@ -293,13 +293,19 @@ export function analyzeGemMeshesToBom(params: {
       const dMid = dims[1]!;
       const dMin = dims[2]!;
 
-      // Skip tiny noise specks (< 0.55 mm)
-      if (dMax < 0.55 || dMid < 0.45) continue;
+      // Skip tiny noise specks (< 0.65 mm)
+      if (dMax < 0.65 || dMid < 0.50) continue;
 
-      // Smart pavé ribbon split: if an AI mesh fused a pavé channel into one long strip
-      if (dMax > dMid * 2.15 && dMid <= 2.65) {
-        const estStoneDia = Math.max(0.8, Math.min(2.5, (dMid + dMin) * 0.55));
-        const estCount = Math.max(2, Math.min(60, Math.round(dMax / (estStoneDia * 1.15))));
+      // Smart pavé / eternity band split:
+      // 1) Elongated pavé strip (dMax > 2.15 * dMid and dMid <= 2.8 mm)
+      // 2) Curved ring-wide fused pavé arc (dMax > 55% of piece span, e.g. eternity / half-eternity row)
+      const isFusedCurvedArc = dMax > Math.max(10.5, maxSpanMm * 0.52) && dMin <= 4.5;
+      if ((dMax > dMid * 2.15 && dMid <= 2.8) || isFusedCurvedArc) {
+        const estStoneDia = isFusedCurvedArc
+          ? Math.max(0.9, Math.min(2.5, dMin * 0.72))
+          : Math.max(0.8, Math.min(2.5, (dMid + dMin) * 0.55));
+        const arcLengthMm = isFusedCurvedArc ? dMax * 1.22 : dMax;
+        const estCount = Math.max(2, Math.min(48, Math.round(arcLengthMm / (estStoneDia * 1.18))));
         const bracket = matchNearestSieve(estStoneDia);
         const existing = meleeMap.get(bracket.sieveSize);
         if (existing) {
@@ -337,9 +343,9 @@ export function analyzeGemMeshesToBom(params: {
         continue;
       }
 
-      // Feature / Center Stone (>= 2.60 mm)
-      const lenMm = roundToQuarterMm(Math.min(18, dMax));
-      const widMm = roundToQuarterMm(Math.min(18, dMid));
+      // Feature / Center Stone (2.60 mm – 13.0 mm)
+      const lenMm = roundToQuarterMm(Math.min(13, dMax));
+      const widMm = roundToQuarterMm(Math.min(13, dMid));
       const shape = mesh.layer === 'colored_gem' ? defaultMainShape : defaultMainShape;
       const stoneType = mesh.layer === 'colored_gem' ? defaultColoredLabel : 'Diamond';
       const wtPc = estimateFeatureStoneCarats(lenMm, widMm, shape);
